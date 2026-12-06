@@ -27,8 +27,8 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
         with:
           persist-credentials: false
-      - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+      - name: Set up Android build environment
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
 
       - name: Check for fatal lint issues
         run: ./gradlew lintVital${{ matrix.flavor }}${{ matrix.variant }}
@@ -47,8 +47,8 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
         with:
           persist-credentials: false
-      - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+      - name: Set up Android build environment
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
 
       - name: Build modules
         run: ./gradlew ${{ matrix.module }}:assemble${{ matrix.flavor }}${{ matrix.variant }}
@@ -66,26 +66,20 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
         with:
           persist-credentials: false
-      - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+      - name: Set up Android build environment
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
 
-      - name: Restore Robolectric android-all jars
-        uses: ./.github/actions/robolectric-jars
-        with:
-          mode: restore
-          group: ${{ matrix.flavor }}
-          instance: ${{ matrix.flavor }}
+      - name: Snapshot dependency caches
+        run: .github/scripts/ci-download-report.sh snapshot
 
       - name: Test modules
-        run: ./gradlew ${{ matrix.flavor }}${{ matrix.variant }}UnitTest
+        shell: bash
+        run: ./gradlew ${{ matrix.flavor }}${{ matrix.variant }}UnitTest --info --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle-info.log"
 
-      - name: Save new Robolectric android-all jars
+      - name: Report dependency downloads
         if: always()
-        uses: ./.github/actions/robolectric-jars
-        with:
-          mode: save
-          group: ${{ matrix.flavor }}
-          instance: ${{ matrix.flavor }}
+        continue-on-error: true
+        run: .github/scripts/ci-download-report.sh report "${{ github.job }} ${{ matrix.flavor }}"
 
   check-fastlane-metadata:
     name: Fastlane metadata
@@ -118,8 +112,8 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
         with:
           persist-credentials: false
-      - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+      - name: Set up Android build environment
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
       - name: Wait for legacy server
         run: |
           set -euo pipefail
@@ -132,10 +126,17 @@ jobs:
           done
           echo "legacy server did not respond within 30s" >&2
           exit 1
+      - name: Snapshot dependency caches
+        run: .github/scripts/ci-download-report.sh snapshot
       - name: Run cross-version test against v0.8.1 server
         env:
           CROSS_VERSION_TEST_SERVER: http://127.0.0.1:18080
-        run: ./gradlew :syncs-octiserver:testDebugUnitTest --tests "eu.darken.octi.syncs.octiserver.regression.CrossVersionLegacyServerTest" -PincludeCrossVersionTests
+        shell: bash
+        run: ./gradlew :syncs-octiserver:testDebugUnitTest --tests "eu.darken.octi.syncs.octiserver.regression.CrossVersionLegacyServerTest" -PincludeCrossVersionTests --info --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle-info.log"
+      - name: Report dependency downloads
+        if: always()
+        continue-on-error: true
+        run: .github/scripts/ci-download-report.sh report "${{ github.job }}"
       - name: Dump legacy server logs on failure
         if: failure()
         run: docker logs ${{ job.services.legacy-server.id }} || true
