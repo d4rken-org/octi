@@ -54,11 +54,11 @@ dependencies {
 
     implementation("com.google.android.gms:play-services-auth:21.5.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:${Versions.Kotlin.coroutines}")
-    implementation("com.google.api-client:google-api-client-android:+") {
+    implementation("com.google.api-client:google-api-client-android:2.9.3") {
         exclude("org.apache.httpcomponents")
     }
 
-    implementation("com.google.apis:google-api-services-drive:+") {
+    implementation("com.google.apis:google-api-services-drive:v3-rev20261106-2.9.2") {
         exclude("org.apache.httpcomponents")
     }
 }
