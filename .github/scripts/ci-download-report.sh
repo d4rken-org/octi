@@ -102,6 +102,8 @@ report() {
   local new_files='unavailable' new_robolectric='unavailable' init_present='unavailable'
   local central_dl='unavailable' central_dl_unique='unavailable'
   local central_missing='unavailable' central_missing_unique='unavailable'
+  local central_failed='unavailable' central_failed_unique='unavailable'
+  local central_couldnot='unavailable' central_couldnot_unique='unavailable'
   local mirror_dl='unavailable'
   local have_snapshot=false have_log=false
 
@@ -124,11 +126,19 @@ report() {
       awk '{ sub(/\r$/, ""); print $2 }' >"$work/central-dl.txt"
     { grep -a -o -E "Resource missing\. \[HTTP [A-Z]+: https://$central_hosts/[^] ]*" "$work/log.txt" || true; } |
       sed -E 's/^Resource missing\. \[HTTP [A-Z]+: //' >"$work/central-missing.txt"
+    { grep -a -o -E "Failed to get resource: [A-Z]+\. \[HTTP [^:]*: https://$central_hosts/[^] )]*" "$work/log.txt" || true; } |
+      sed -E 's/^Failed to get resource: [A-Z]+\. \[HTTP [^:]*: //' >"$work/central-failed.txt"
+    { grep -a -o -E "Could not (GET|HEAD) 'https://$central_hosts/[^']*'" "$work/log.txt" || true; } |
+      sed -E "s/^Could not (GET|HEAD) '//; s/'\$//" >"$work/central-couldnot.txt"
     mirror_dl="$({ grep -a -c -E "^Downloading https://$mirror_host/" "$work/log.txt" || true; } | head -n 1)"
     central_dl="$(count_lines "$work/central-dl.txt")"
     central_dl_unique="$(count_unique "$work/central-dl.txt")"
     central_missing="$(count_lines "$work/central-missing.txt")"
     central_missing_unique="$(count_unique "$work/central-missing.txt")"
+    central_failed="$(count_lines "$work/central-failed.txt")"
+    central_failed_unique="$(count_unique "$work/central-failed.txt")"
+    central_couldnot="$(count_lines "$work/central-couldnot.txt")"
+    central_couldnot_unique="$(count_unique "$work/central-couldnot.txt")"
   fi
 
   local message
@@ -138,6 +148,8 @@ report() {
   message+="; mirror configured for Gradle and Robolectric: $init_present"
   message+="; Central Downloading entries: $central_dl ($central_dl_unique unique URLs)"
   message+="; Central Resource missing entries: $central_missing ($central_missing_unique unique URLs)"
+  message+="; Central Failed to get resource entries: $central_failed ($central_failed_unique unique URLs)"
+  message+="; Central Could not GET/HEAD entries: $central_couldnot ($central_couldnot_unique unique URLs)"
   message+="; mirror Downloading entries: $mirror_dl"
   echo "::notice title=$(escape_property "Download report ($label)")::$(escape_data "$message")"
 
@@ -154,9 +166,12 @@ report() {
       echo "| Mirror configured for Gradle and Robolectric | $init_present |"
       echo "| Central \`Downloading\` entries (unique URLs) | $central_dl ($central_dl_unique) |"
       echo "| Central \`Resource missing\` entries (unique URLs) | $central_missing ($central_missing_unique) |"
+      echo "| Central \`Failed to get resource\` entries (unique URLs) | $central_failed ($central_failed_unique) |"
+      echo "| Central \`Could not GET/HEAD\` entries (unique URLs) | $central_couldnot ($central_couldnot_unique) |"
       echo "| Mirror \`Downloading\` entries | $mirror_dl |"
       echo
       echo "The Central counts are the Maven Central URLs Gradle logged at --info, not an exhaustive count of HTTP requests."
+      echo "The \`Could not GET/HEAD\` entries are Gradle's final diagnostics and can repeat a request already counted under \`Failed to get resource\`."
       echo "\"Mirror configured\" means the mirror init script was installed at setup, not that a download went through the mirror."
       echo
       if $have_snapshot; then
@@ -169,8 +184,12 @@ report() {
       if $have_log; then
         LC_ALL=C sort -- "$work/central-dl.txt" | uniq -c | LC_ALL=C sort -k1,1nr -k2 >"$work/central-dl-counted.txt"
         LC_ALL=C sort -- "$work/central-missing.txt" | uniq -c | LC_ALL=C sort -k1,1nr -k2 >"$work/central-missing-counted.txt"
+        LC_ALL=C sort -- "$work/central-failed.txt" | uniq -c | LC_ALL=C sort -k1,1nr -k2 >"$work/central-failed-counted.txt"
+        LC_ALL=C sort -- "$work/central-couldnot.txt" | uniq -c | LC_ALL=C sort -k1,1nr -k2 >"$work/central-couldnot-counted.txt"
         details "Central Downloading URLs with their counts ($central_dl_unique)" "$work/central-dl-counted.txt" 150000
         details "Central Resource missing URLs with their counts ($central_missing_unique)" "$work/central-missing-counted.txt" 150000
+        details "Central Failed to get resource URLs with their counts ($central_failed_unique)" "$work/central-failed-counted.txt" 150000
+        details "Central Could not GET/HEAD URLs with their counts ($central_couldnot_unique)" "$work/central-couldnot-counted.txt" 150000
       else
         echo "No Gradle log was written, so the Central counts are unavailable."
         echo
