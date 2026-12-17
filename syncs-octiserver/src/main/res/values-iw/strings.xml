@@ -38,5 +38,10 @@
     <string name="sync_octiserver_link_code_invalid_label">קוד הקישור לא שלם</string>
     <string name="sync_octiserver_link_code_invalid_description">קוד הקישור הזה אינו שלם או שהשתנה בדרך. יש להעתיק את הקוד המלא מהמכשיר האחר ולהדביק אותו בלי להקליד אותו מחדש, או לסרוק את קוד ה-QR במקום זאת.</string>
     <string name="sync_octiserver_link_code_copied_message">קוד הקישור הועתק</string>
+    <plurals name="sync_octiserver_link_code_character_count">
+        <item quantity="one">%d תו</item>
+        <item quantity="two">%d תווים</item>
+        <item quantity="other">%d תווים</item>
+    </plurals>
     <string name="sync_octiserver_link_code_character_count_hint">שני המכשירים צריכים להציג את אותו המספר.</string>
 </resources>
