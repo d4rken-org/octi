@@ -173,4 +173,14 @@ class UpgradeRepoFossPersistTest : BaseTest() {
         // Untouched: the raw string is still the one that failed to decode.
         harness.dataStore.data.first()[rawKey] shouldBe malformed
     }
+
+    @Test
+    fun `an undecodable record still reads as the unlock`() = runTest {
+        val harness = buildHarness("undecodable-read")
+        harness.cache.hasUpgradeRecord() shouldBe false
+        harness.dataStore.edit { prefs -> prefs[stringPreferencesKey("foss.upgrade")] = """{ not valid json }""" }
+
+        harness.cache.hasUpgradeRecord() shouldBe true
+        harness.repo.upgradeInfo.first { it.error != null }.isPro shouldBe true
+    }
 }

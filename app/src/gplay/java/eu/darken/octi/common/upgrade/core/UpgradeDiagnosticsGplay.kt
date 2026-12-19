@@ -41,8 +41,10 @@ class UpgradeDiagnosticsGplay @Inject constructor(
             val lastProSku = snapshot.lastProStateSku.takeIf { it.isNotEmpty() } ?: "unknown/legacy"
             val unconfirmedSince =
                 snapshot.proUnconfirmedSince.takeIf { it > 0 }?.let { Instant.fromEpochMilliseconds(it) } ?: "none"
+            val lastAbsentAt =
+                snapshot.lastAbsentAt.takeIf { it > 0 }?.let { Instant.fromEpochMilliseconds(it) } ?: "never"
             "BillingCache(lastProStateAt=$lastProAt, lastProStateSku=$lastProSku, " +
-                "proUnconfirmedSince=$unconfirmedSince)"
+                "proUnconfirmedSince=$unconfirmedSince, lastAbsentAt=$lastAbsentAt)"
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

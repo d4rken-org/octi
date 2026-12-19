@@ -444,7 +444,7 @@ class UpgradeViewModel @Inject constructor(
         navTo(Nav.Settings.ContactSupport)
     }
 
-    // Octi has no app-level activity-resume refresh: returning from Play must heal the screen here.
+    // Returning from Play must heal this screen.
     // Two audiences, one refresh:
     // - the subscription owner back from Play's management page, whose switch button (it can't
     //   re-run its own gate) would stay locked against a just-cancelled renewal;
@@ -531,10 +531,16 @@ class UpgradeViewModel @Inject constructor(
                     events.tryEmit(UpgradeEvents.PurchasePending)
                 }
 
+                !restored.info.isLookupComplete -> {
+                    // One product type failed and the other found nothing of ours: Play only half
+                    // answered, so this is not a check that came back empty.
+                    log(TAG, WARN) { "Restore purchase lookup was incomplete" }
+                    events.tryEmit(UpgradeEvents.RestoreInconclusive)
+                }
+
                 else -> {
-                    // Play answered and had nothing. Includes a grace-only result from a successful
-                    // EMPTY query: Pro may still be active, but the check really did complete, so
-                    // troubleshooting and escalation are warranted.
+                    // Play answered for both product types and had nothing: the check really did
+                    // complete, so troubleshooting and escalation are warranted.
                     log(TAG, WARN) { "Restore purchase found no purchases (isPro=${restored.info.isPro})" }
                     events.tryEmit(UpgradeEvents.RestoreFailed)
                 }

@@ -73,13 +73,23 @@ class BillingCacheTest : BaseTest() {
             cache.proUnconfirmedSince.value() shouldBe 9_000L
 
             // snapshot() must agree with the individual reads. It exists so the debug-log header reads
-            // all three in ONE DataStore emission: three separate reads can straddle a concurrent
+            // the values in ONE DataStore emission: three separate reads can straddle a concurrent
             // stampLastProState and report a combination that never existed.
             cache.snapshot() shouldBe BillingCache.Snapshot(
                 lastProStateAt = 8_000L,
                 lastProStateSku = OurSku.Iap.PRO_UPGRADE.id,
                 proUnconfirmedSince = 9_000L,
             )
+
+            // The confirmed absence only moves forward: a late, older stamp must not hide a newer one.
+            cache.lastAbsentAt.value() shouldBe 0L
+            cache.stampLastAbsent(5_000L)
+            cache.lastAbsentAt.value() shouldBe 5_000L
+            cache.stampLastAbsent(3_000L)
+            cache.lastAbsentAt.value() shouldBe 5_000L
+            cache.stampLastAbsent(7_000L)
+            cache.lastAbsentAt.value() shouldBe 7_000L
+            cache.snapshot().lastAbsentAt shouldBe 7_000L
         }
     }
 
@@ -94,6 +104,7 @@ class BillingCacheTest : BaseTest() {
 
         // The write only decorates the entitlement path, it must never block it.
         cache.stampLastProState(OurSku.Iap.PRO_UPGRADE.id, 1234L)
+        cache.stampLastAbsent(1234L)
     }
 
     @Test
@@ -104,6 +115,7 @@ class BillingCacheTest : BaseTest() {
         val cache = BillingCache(ThrowingPreferencesDataStore())
 
         cache.stampLastProState(OurSku.Iap.PRO_UPGRADE.id, 1234L)
+        cache.stampLastAbsent(1234L)
 
         // Reads stay loud: a snapshot that can't be read must not look like "never bought".
         shouldThrow<IOException> { cache.snapshot() }
@@ -116,6 +128,7 @@ class BillingCacheTest : BaseTest() {
         val cache = BillingCache(CancellingPreferencesDataStore())
 
         shouldThrow<CancellationException> { cache.stampLastProState(OurSku.Iap.PRO_UPGRADE.id, 1234L) }
+        shouldThrow<CancellationException> { cache.stampLastAbsent(1234L) }
     }
 }
 

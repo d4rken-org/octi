@@ -55,10 +55,9 @@ fun UpgradeScreenHost(
     val context = LocalContext.current
     val activity = context as? android.app.Activity
 
-    // Octi has no app-level activity-resume refresh of the upgrade repo, so the screen heals itself
-    // on resume via a tolerant billing refresh — returning from Play's subscription-management page
-    // must reflect a just-cancelled renewal promptly, and a payment that cleared while the user was
-    // in Play must turn into the entitlement. It also re-runs a failed SKU query, so a transient
+    // The screen heals itself on resume via a tolerant billing refresh: returning from Play's
+    // subscription-management page must reflect a just-cancelled renewal promptly, and a payment that
+    // cleared while the user was in Play must turn into the entitlement. It also re-runs a failed SKU query, so a transient
     // Play outage doesn't leave the retry card up until it's tapped by hand.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onResume() }
 
