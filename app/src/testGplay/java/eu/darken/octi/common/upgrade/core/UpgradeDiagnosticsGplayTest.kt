@@ -42,7 +42,7 @@ class UpgradeDiagnosticsGplayTest : BaseTest() {
             BillingCache.Snapshot(lastProStateAt = 0L, lastProStateSku = "", proUnconfirmedSince = 0L)
         ).debugInfo()
 
-        info shouldContain "BillingCache(lastProStateAt=never, lastProStateSku=unknown/legacy, proUnconfirmedSince=none)"
+        info shouldContain "BillingCache(lastProStateAt=never, lastProStateSku=unknown/legacy, proUnconfirmedSince=none, lastAbsentAt=never)"
         info shouldContain "ProHistory="
     }
 
@@ -72,6 +72,20 @@ class UpgradeDiagnosticsGplayTest : BaseTest() {
         ).debugInfo()
 
         info shouldContain "proUnconfirmedSince=2023-11-14T22:21:40Z"
+    }
+
+    @Test
+    fun `the last complete no-purchase answer is reported as an instant`() = runTest {
+        val info = create(
+            BillingCache.Snapshot(
+                lastProStateAt = 1_700_000_000_000L,
+                lastProStateSku = OurSku.Sub.PRO_UPGRADE.id,
+                proUnconfirmedSince = 0L,
+                lastAbsentAt = 1_700_000_500_000L,
+            )
+        ).debugInfo()
+
+        info shouldContain "lastAbsentAt=2023-11-14T22:21:40Z"
     }
 
     @Test

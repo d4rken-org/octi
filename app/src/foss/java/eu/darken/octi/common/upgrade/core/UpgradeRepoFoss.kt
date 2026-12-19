@@ -94,7 +94,14 @@ class UpgradeRepoFoss @Inject constructor(
                     // is deliberately unused: it counts every retry of the whole inner collection
                     // and never resets on a successful emission, which would both mute every episode
                     // after the first and resume the backoff at an already escalated index.
-                    if (episodeAttempts == 0L) emit((lastKnownInfo ?: Info()).copy(error = cause))
+                    if (episodeAttempts == 0L) {
+                        // A stored record is the unlock even when it no longer reads, and it beats an
+                        // earlier free read (the record may have been written since). Kept, so a later
+                        // failure doesn't have to find it again. No record at all is free.
+                        val fallback = lastKnownInfo?.takeIf { it.isPro }
+                            ?: if (hasUpgradeRecord()) Info(isPro = true).also { lastKnownInfo = it } else lastKnownInfo ?: Info()
+                        emit(fallback.copy(error = cause))
+                    }
                     delay(retryDelayMs(episodeAttempts))
                     episodeAttempts++
                     true
@@ -105,6 +112,15 @@ class UpgradeRepoFoss @Inject constructor(
         .distinctUntilChanged()
         .setupCommonEventHandlers(TAG) { "upgradeInfo" }
         .shareIn(appScope, SharingStarted.WhileSubscribed(3000L, 0L), replay = 1)
+
+    private suspend fun hasUpgradeRecord(): Boolean = try {
+        fossCache.hasUpgradeRecord()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        log(TAG, WARN) { "Unlock record check failed: ${e.asLog()}" }
+        false
+    }
 
     // Synchronous so the caller learns whether the page actually opened: the FOSS unlock heuristic
     // only arms on a successful launch, and a fire-and-forget coroutine can't report that back.

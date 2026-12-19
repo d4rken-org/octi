@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import com.android.billingclient.api.BillingClient
 import eu.darken.octi.R
 import eu.darken.octi.common.ca.toCaString
 import eu.darken.octi.common.debug.logging.Logging.Priority.ERROR
@@ -11,8 +12,9 @@ import eu.darken.octi.common.debug.logging.log
 import eu.darken.octi.common.debug.logging.logTag
 import eu.darken.octi.common.error.HasLocalizedError
 import eu.darken.octi.common.error.LocalizedError
+import eu.darken.octi.common.upgrade.core.billing.client.BillingClientException
 
-class GplayServiceUnavailableException(cause: Throwable) :
+open class GplayServiceUnavailableException(cause: Throwable) :
     BillingException("Google Play services are unavailable.", cause), HasLocalizedError {
 
     override fun getLocalizedError(): LocalizedError = LocalizedError(
@@ -52,4 +54,16 @@ class GplayServiceUnavailableException(cause: Throwable) :
         private const val GPLAY_PKG = "com.android.vending"
         private val TAG = logTag("Upgrade", "Gplay", "ServiceUnavailable")
     }
+}
+
+/**
+ * Play reported BILLING_UNAVAILABLE: billing can't work on this device or account (no Play Store,
+ * no account, unsupported country). Definitive, unlike a disconnected or busy service.
+ */
+class GplayBillingUnavailableException(cause: Throwable) : GplayServiceUnavailableException(cause)
+
+/** BILLING_UNAVAILABLE anywhere in the cause chain, raw or already mapped. */
+internal fun Throwable.isBillingUnavailable(): Boolean = generateSequence(this) { it.cause }.any {
+    it is GplayBillingUnavailableException ||
+        (it is BillingClientException && it.result.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE)
 }
