@@ -64,7 +64,8 @@ class ModuleSettingsVM @Inject constructor(
             isConnectivityEnabled = connectivity,
             isWifiEnabled = wifi,
             isAppsEnabled = apps,
-            isAppsInstallerEnabled = installer,
+            // Effective value. Counterpart: AppsInfoSource.installerInfoEnabled
+            isAppsInstallerEnabled = installer && upgradeInfo.isPro,
             isClipboardEnabled = clipboard,
             isFilesEnabled = files,
         )
@@ -98,6 +99,8 @@ class ModuleSettingsVM @Inject constructor(
     fun setFilesEnabled(enabled: Boolean) = launch {
         fileShareSettings.isEnabled.value(enabled)
     }
+
+    fun goUpgrade() = navTo(Nav.Main.Upgrade())
 
     private suspend fun requirePro(): Boolean {
         if (upgradeRepo.hasProAccess()) return true

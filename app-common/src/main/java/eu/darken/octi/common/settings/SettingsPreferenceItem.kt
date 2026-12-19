@@ -1,17 +1,18 @@
 package eu.darken.octi.common.settings
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Language
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import eu.darken.octi.common.compose.Preview2
 import eu.darken.octi.common.compose.PreviewWrapper
 
+/**
+ * A non-null [onUpgrade] gates the row while it is enabled: it gets the badge and every tap goes
+ * to [onUpgrade] instead of [onClick]. A row with `enabled = false` shows no badge and keeps its
+ * normal inert behavior even with an upgrade action, because upgrading would not make it usable.
+ */
 @Composable
 fun SettingsPreferenceItem(
     icon: ImageVector,
@@ -19,28 +20,25 @@ fun SettingsPreferenceItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    disabledReason: String? = null,
     value: String? = null,
+    showValueArrow: Boolean = true,
     enabled: Boolean = true,
+    onUpgrade: (() -> Unit)? = null,
 ) {
-    val contentAlpha = if (enabled) 1f else 0.5f
+    val upgradeAction = onUpgrade?.takeIf { enabled }
 
     SettingsBaseItem(
         icon = icon,
         title = title,
-        onClick = onClick,
+        onClick = upgradeAction ?: onClick,
         modifier = modifier,
         subtitle = subtitle,
+        disabledReason = disabledReason,
+        value = value,
+        showValueArrow = showValueArrow,
         enabled = enabled,
-        trailingContent = if (value != null) {
-            {
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f * contentAlpha),
-                    modifier = Modifier.padding(start = 16.dp),
-                )
-            }
-        } else null,
+        requiresUpgrade = upgradeAction != null,
     )
 }
 

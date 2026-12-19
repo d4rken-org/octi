@@ -167,6 +167,7 @@ private fun LowBatteryCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 if (!isPro) {
                     Spacer(modifier = Modifier.width(6.dp))
@@ -236,6 +237,7 @@ private fun HighBatteryCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 if (!isPro) {
                     Spacer(modifier = Modifier.width(6.dp))

@@ -49,7 +49,8 @@ class SyncSettingsVM @Inject constructor(
             backgroundSyncInterval = bgInterval,
             backgroundSyncOnMobile = bgMobile,
             isPro = upgradeInfo.isPro,
-            backgroundSyncChargingEnabled = chargingEnabled,
+            // Effective value. Counterpart: SyncWorkerControl.applySchedulerConfig
+            backgroundSyncChargingEnabled = chargingEnabled && upgradeInfo.isPro,
             backgroundSyncChargingInterval = chargingInterval,
             foregroundSyncEnabled = fgEnabled,
         )
@@ -88,6 +89,8 @@ class SyncSettingsVM @Inject constructor(
     fun setForegroundSyncEnabled(enabled: Boolean) = launch {
         syncSettings.foregroundSyncEnabled.value(enabled)
     }
+
+    fun goUpgrade() = navTo(Nav.Main.Upgrade())
 
     private suspend fun requirePro(): Boolean {
         if (upgradeRepo.hasProAccess()) return true

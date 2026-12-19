@@ -53,6 +53,7 @@ fun ModuleSettingsScreenHost(vm: ModuleSettingsVM = hiltViewModel()) {
             onAppsInstallerEnabledChanged = { enabled -> vm.setAppsInstallerEnabled(enabled) },
             onClipboardEnabledChanged = { enabled -> vm.setClipboardEnabled(enabled) },
             onFilesEnabledChanged = { enabled -> vm.setFilesEnabled(enabled) },
+            onUpgrade = { vm.goUpgrade() },
         )
     }
 }
@@ -68,6 +69,7 @@ fun ModuleSettingsScreen(
     onAppsInstallerEnabledChanged: (Boolean) -> Unit,
     onClipboardEnabledChanged: (Boolean) -> Unit,
     onFilesEnabledChanged: (Boolean) -> Unit,
+    onUpgrade: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -140,7 +142,7 @@ fun ModuleSettingsScreen(
                     checked = state.isAppsInstallerEnabled,
                     onCheckedChange = onAppsInstallerEnabledChanged,
                     enabled = state.isAppsEnabled,
-                    requiresUpgrade = !state.isPro,
+                    onUpgrade = if (state.isPro) null else onUpgrade,
                 )
             }
             item {
@@ -190,6 +192,7 @@ private fun ModuleSettingsScreenPreview() = PreviewWrapper {
         onAppsInstallerEnabledChanged = {},
         onClipboardEnabledChanged = {},
         onFilesEnabledChanged = {},
+        onUpgrade = {},
     )
 }
 
@@ -215,5 +218,6 @@ private fun ModuleSettingsScreenNonProPreview() = PreviewWrapper {
         onAppsInstallerEnabledChanged = {},
         onClipboardEnabledChanged = {},
         onFilesEnabledChanged = {},
+        onUpgrade = {},
     )
 }

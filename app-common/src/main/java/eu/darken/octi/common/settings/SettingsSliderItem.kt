@@ -1,14 +1,11 @@
 package eu.darken.octi.common.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Timer
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -36,26 +33,10 @@ fun SettingsSliderItem(
             icon = icon,
             title = title,
             subtitle = subtitle,
-            onClick = {},
+            value = valueLabel?.invoke(value),
+            showValueArrow = false,
+            onClick = onValueLabelClick ?: {},
             enabled = enabled,
-            trailingContent = if (valueLabel != null) {
-                {
-                    Text(
-                        text = valueLabel(value),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                        modifier = if (onValueLabelClick != null) {
-                            Modifier
-                                .clickable(enabled = enabled, onClick = onValueLabelClick)
-                                .padding(start = 16.dp)
-                        } else {
-                            Modifier.padding(start = 16.dp)
-                        },
-                    )
-                }
-            } else {
-                null
-            },
         )
         Slider(
             value = value,
