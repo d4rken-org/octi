@@ -29,8 +29,8 @@ import kotlin.time.Duration.Companion.seconds
  *
  * The upgrade screen already refreshes widgets on its own emissions, but only while it is alive.
  * This observer covers the rest of the app's lifetime. The refresh keys off the HARD-LOCK boundary
- * (widget-lock on ⇄ off), not raw `isPro`: an unsettled cold-start seed or a billing error is not a
- * lock, so widgets aren't repainted (or falsely locked) on those transitions. The initial emission
+ * (widget-lock on ⇄ off), not raw `isPro`: an unsettled cold-start seed is not a lock yet, so
+ * widgets aren't repainted on that transition. The initial emission
  * is dropped — widgets are repainted by Glance on attach anyway, so refreshing them on every cold
  * start is wasted work; only subsequent boundary changes need a force-update.
  */

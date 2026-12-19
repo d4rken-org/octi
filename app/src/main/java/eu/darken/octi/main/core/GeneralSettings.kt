@@ -13,7 +13,6 @@ import eu.darken.octi.common.debug.logging.logTag
 import eu.darken.octi.common.permissions.Permission
 import eu.darken.octi.common.theming.ThemeColor
 import eu.darken.octi.common.theming.ThemeMode
-import eu.darken.octi.common.theming.ThemeSettings
 import eu.darken.octi.common.theming.ThemeState
 import eu.darken.octi.common.theming.ThemeStyle
 import eu.darken.octi.main.core.updater.UpdateChecker
@@ -30,7 +29,7 @@ class GeneralSettings @Inject constructor(
     @ApplicationContext private val context: Context,
     json: Json,
     updateChecker: UpdateChecker,
-) : ThemeSettings {
+) {
 
     private val Context.dataStore by preferencesDataStore(name = "core_settings")
 
@@ -41,11 +40,12 @@ class GeneralSettings @Inject constructor(
 
     val isUpdateCheckEnabled = dataStore.createValue("updater.check.enabled", updateChecker.isEnabledByDefault())
 
-    val themeMode = dataStore.createValue("core.ui.theme.mode", ThemeMode.SYSTEM, json)
-    val themeStyle = dataStore.createValue("core.ui.theme.style", ThemeStyle.DEFAULT, json)
-    val themeColor = dataStore.createValue("core.ui.theme.color", ThemeColor.GREEN, json)
+    // Read during app start: a value that no longer decodes must fall back, not stop the process.
+    val themeMode = dataStore.createValue("core.ui.theme.mode", ThemeMode.SYSTEM, json, onErrorFallbackToDefault = true)
+    val themeStyle = dataStore.createValue("core.ui.theme.style", ThemeStyle.DEFAULT, json, onErrorFallbackToDefault = true)
+    val themeColor = dataStore.createValue("core.ui.theme.color", ThemeColor.GREEN, json, onErrorFallbackToDefault = true)
 
-    override val themeState: Flow<ThemeState>
+    val themeState: Flow<ThemeState>
         get() = combine(themeMode.flow, themeStyle.flow, themeColor.flow) { mode, style, color ->
             ThemeState(mode, style, color)
         }

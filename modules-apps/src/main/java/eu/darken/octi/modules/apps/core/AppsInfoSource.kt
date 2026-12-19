@@ -9,12 +9,15 @@ import eu.darken.octi.common.debug.logging.logTag
 import eu.darken.octi.common.flow.replayingShare
 import eu.darken.octi.common.flow.setupCommonEventHandlers
 import eu.darken.octi.common.isSystemApp
+import eu.darken.octi.common.upgrade.UpgradeRepo
+import eu.darken.octi.common.upgrade.proAccess
 import eu.darken.octi.module.core.ModuleInfoSource
 import eu.darken.octi.modules.apps.core.PackageEventListener.Event.PackageInstalled
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onStart
 import java.util.UUID
 import javax.inject.Inject
@@ -27,6 +30,7 @@ class AppsInfoSource @Inject constructor(
     @ApplicationContext private val context: Context,
     packageEventListener: PackageEventListener,
     private val appsSettings: AppsSettings,
+    private val upgradeRepo: UpgradeRepo,
 ) : ModuleInfoSource<AppsInfo> {
 
     private val updateTrigger = MutableStateFlow(UUID.randomUUID())
@@ -36,7 +40,7 @@ class AppsInfoSource @Inject constructor(
     override val info: Flow<AppsInfo> = combine(
         updateTrigger,
         packageEventListener.events.onStart { emit(PackageInstalled(BuildConfigWrap.APPLICATION_ID)) },
-        appsSettings.includeInstaller.flow,
+        installerInfoEnabled(appsSettings.includeInstaller.flow, upgradeRepo.proAccess()),
     ) { _, event, includeInstaller ->
         val installedApps = pm.getInstalledPackages(0)
             .filter { !it.isSystemApp }
@@ -59,5 +63,9 @@ class AppsInfoSource @Inject constructor(
 
     companion object {
         internal val TAG = logTag("Module", "Apps", "InfoSource")
+
+        // Installer info needs Pro; without it the stored choice is kept but not applied.
+        internal fun installerInfoEnabled(stored: Flow<Boolean>, isPro: Flow<Boolean>): Flow<Boolean> =
+            combine(stored, isPro) { enabled, pro -> enabled && pro }.distinctUntilChanged()
     }
 }

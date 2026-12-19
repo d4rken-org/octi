@@ -81,24 +81,29 @@ class SyncWorkerControlTest {
     }
 
     @Test
-    fun `an unsettled entitlement preserves the existing charging worker`() =
-        // Cold-start seed: not definitive yet. Treating it as free would cancel a paying user's
-        // charging sync until billing settles, so the charging worker is left untouched.
+    fun `an unsettled entitlement without grace cancels the charging worker`() =
+        // Cold-start seed without Pro history: free until an answer says otherwise. A user with
+        // history gets grace from the repo, which reports isPro.
         TestScopeRun(info(isPro = false, isSettled = false)) {
+            verify { workManager.cancelUniqueWork(SyncWorkerControl.WORKER_NAME_CHARGING) }
             verify(exactly = 0) {
                 workManager.enqueueUniquePeriodicWork(eq(SyncWorkerControl.WORKER_NAME_CHARGING), any(), any())
             }
-            verify(exactly = 0) { workManager.cancelUniqueWork(SyncWorkerControl.WORKER_NAME_CHARGING) }
         }
 
     @Test
-    fun `a settled billing error preserves the existing charging worker`() =
-        // A settled error is also not a definitive free state — it must not cancel a paying user's
-        // charging worker either.
+    fun `a settled billing error without grace cancels the charging worker`() =
         TestScopeRun(info(isPro = false, isSettled = true, error = IllegalStateException("billing broke"))) {
+            verify { workManager.cancelUniqueWork(SyncWorkerControl.WORKER_NAME_CHARGING) }
             verify(exactly = 0) {
                 workManager.enqueueUniquePeriodicWork(eq(SyncWorkerControl.WORKER_NAME_CHARGING), any(), any())
             }
+        }
+
+    @Test
+    fun `a billing error inside grace keeps the charging worker`() =
+        TestScopeRun(info(isPro = true, isSettled = true, error = IllegalStateException("billing broke"))) {
+            verify { workManager.enqueueUniquePeriodicWork(eq(SyncWorkerControl.WORKER_NAME_CHARGING), any(), any()) }
             verify(exactly = 0) { workManager.cancelUniqueWork(SyncWorkerControl.WORKER_NAME_CHARGING) }
         }
 }
