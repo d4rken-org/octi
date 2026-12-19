@@ -85,11 +85,10 @@ class NetworkGlanceWidget : GlanceAppWidget() {
             val themeColors = instanceConfig.themeColors
             val allowedDeviceIds = instanceConfig.allowedDeviceIds.takeIf { it.isNotEmpty() }
 
-            // Only hard-lock on a definitive Locked emission. ProState.Error is treated as
-            // transient (cold-start billing failure, network blip) and falls through to
-            // content rendering — same pattern as the config activity's retry behaviour.
+            // Locked for every answer that isn't Pro. Checking (nothing answered yet) shows the content.
+            // Repaint trigger: UpgradeEntitlementObserver.
             val proState = proStateFlow.collectAsState(initial = ProState.Checking).value
-            if (proState is ProState.Locked) {
+            if (proState is ProState.Locked || proState is ProState.Error) {
                 NetworkWidgetUpgradeRequired(
                     themeColors = themeColors,
                     upgradeLauncher = upgradeLauncher,

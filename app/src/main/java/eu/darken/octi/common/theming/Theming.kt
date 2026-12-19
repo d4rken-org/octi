@@ -2,13 +2,14 @@ package eu.darken.octi.common.theming
 
 import androidx.appcompat.app.AppCompatDelegate
 import eu.darken.octi.common.coroutine.AppScope
-import eu.darken.octi.common.datastore.valueBlocking
 import eu.darken.octi.common.debug.logging.log
 import eu.darken.octi.common.debug.logging.logTag
 import eu.darken.octi.common.flow.setupCommonEventHandlers
-import eu.darken.octi.main.core.GeneralSettings
+import eu.darken.octi.main.core.AppTheme
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,15 +17,15 @@ import javax.inject.Singleton
 @Singleton
 class Theming @Inject constructor(
     @AppScope private val appScope: CoroutineScope,
-    private val generalSettings: GeneralSettings,
+    private val appTheme: AppTheme,
 ) {
 
     fun setup() {
         log(TAG) { "setup()" }
 
-        generalSettings.themeMode.valueBlocking.applyMode()
+        appTheme.current.mode.applyMode()
 
-        generalSettings.themeMode.flow
+        appTheme.state.map { it.mode }.distinctUntilChanged()
             .onEach { it.applyMode() }
             .setupCommonEventHandlers(TAG) { "themeMode" }
             .launchIn(appScope)

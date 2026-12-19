@@ -11,6 +11,9 @@ import eu.darken.octi.common.debug.logging.log
 import eu.darken.octi.common.debug.logging.logTag
 import eu.darken.octi.common.flow.replayingShare
 import eu.darken.octi.common.flow.throttleLatest
+import eu.darken.octi.common.upgrade.UpgradeRepo
+import eu.darken.octi.common.upgrade.hasProAccess
+import eu.darken.octi.common.upgrade.proAccess
 import eu.darken.octi.module.core.ModuleRepo
 import eu.darken.octi.module.core.device
 import eu.darken.octi.modules.meta.core.MetaInfo
@@ -42,6 +45,7 @@ class PowerAlertManager @Inject constructor(
     private val powerSettings: PowerSettings,
     private val notifications: PowerAlertNotifications,
     private val metaRepo: MetaRepo,
+    private val upgradeRepo: UpgradeRepo,
 ) {
 
     private val mutex = Mutex()
@@ -64,8 +68,9 @@ class PowerAlertManager @Inject constructor(
                 .throttleLatest(1.seconds)
                 .distinctUntilChangedBy { it.alertRelevantStateKey() },
             powerSettings.alertRules.flow,
-        ) { powerStates, alertRules ->
-            processAlerts(powerStates, alertRules)
+            upgradeRepo.proAccess(),
+        ) { powerStates, alertRules, isPro ->
+            processAlerts(powerStates, alertRules, isPro)
         }
             .catch { log(TAG, ERROR) { "Failed to monitor power state:\n${it.asLog()}" } }
             .launchIn(appScope)
@@ -75,13 +80,17 @@ class PowerAlertManager @Inject constructor(
         log(TAG) { "checkAlerts()" }
         val powerStates = powerRepo.state.first()
         val alertRules = powerSettings.alertRules.value()
-        processAlerts(powerStates, alertRules)
+        processAlerts(powerStates, alertRules, isPro = upgradeRepo.hasProAccess())
     }
 
-    private suspend fun processAlerts(powerStates: ModuleRepo.State<PowerInfo>, alertRules: Set<PowerAlertRule>) {
+    private suspend fun processAlerts(
+        powerStates: ModuleRepo.State<PowerInfo>,
+        alertRules: Set<PowerAlertRule>,
+        isPro: Boolean,
+    ) {
         mutex.withLock {
             log(TAG, VERBOSE) {
-                "Checking ${alertRules.size} alert rules against ${powerStates.all.size} power states"
+                "Checking ${alertRules.size} alert rules against ${powerStates.all.size} power states (isPro=$isPro)"
             }
 
             val alertEvents = powerSettings.alertEvents.value()
@@ -114,12 +123,6 @@ class PowerAlertManager @Inject constructor(
                     return@forEach
                 }
 
-                val metaState = metaRepo.device(rule.deviceId)
-                if (metaState == null) {
-                    log(TAG, WARN) { "No MetaInfo available for $rule" }
-                    return@forEach
-                }
-
                 val isTriggered: Boolean
                 val isRecovered: Boolean
                 when (rule) {
@@ -138,9 +141,30 @@ class PowerAlertManager @Inject constructor(
                     }
                 }
 
+                if (!isPro) {
+                    withholdAlert(rule, event, isRecovered)
+                    return@forEach
+                }
+
+                val metaState = metaRepo.device(rule.deviceId)
+                if (metaState == null) {
+                    log(TAG, WARN) { "No MetaInfo available for $rule" }
+                    return@forEach
+                }
+
                 evaluateAlert(rule, event, isTriggered, isRecovered, powerState.data, metaState.data)
             }
         }
+    }
+
+    // Alerts need Pro. Without it none are raised and an undismissed one is withdrawn, so it shows
+    // again if it still holds once Pro returns. A dismissal stays until its alert recovers, as with Pro.
+    private suspend fun withholdAlert(rule: PowerAlertRule, event: PowerAlertRule.Event?, isRecovered: Boolean) {
+        if (event == null) return
+        if (event.dismissedAt != null && !isRecovered) return
+        log(TAG, INFO) { "No Pro, withdrawing alert for $rule" }
+        powerSettings.alertEvents.update { events -> events.filterNot { it.id == rule.id }.toSet() }
+        notifications.dismiss(rule)
     }
 
     private suspend fun evaluateAlert(

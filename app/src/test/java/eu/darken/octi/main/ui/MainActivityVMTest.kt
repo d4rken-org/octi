@@ -11,6 +11,8 @@ import eu.darken.octi.common.theming.ThemeColor
 import eu.darken.octi.common.theming.ThemeMode
 import eu.darken.octi.common.theming.ThemeState
 import eu.darken.octi.common.theming.ThemeStyle
+import eu.darken.octi.common.upgrade.UpgradeRepo
+import eu.darken.octi.main.core.AppTheme
 import eu.darken.octi.main.core.GeneralSettings
 import eu.darken.octi.modules.files.core.FileShareSettings
 import eu.darken.octi.modules.files.core.IncomingShareInbox
@@ -19,10 +21,16 @@ import eu.darken.octi.sync.core.SyncSettings
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withTimeoutOrNull
@@ -57,6 +65,10 @@ class MainActivityVMTest : BaseTest() {
         every { themeColor } returns this@MainActivityVMTest.themeColor
         every { themeState } returns flowOf(ThemeState(ThemeMode.SYSTEM, ThemeStyle.DEFAULT, ThemeColor.GREEN))
     }
+    private val appTheme = mockk<AppTheme>().apply {
+        every { state } returns MutableStateFlow(ThemeState())
+    }
+    private val upgradeRepo = mockk<UpgradeRepo>(relaxed = true)
     private val fileShareSettings = mockk<FileShareSettings>().apply {
         every { isEnabled } returns moduleEnabled
     }
@@ -66,7 +78,10 @@ class MainActivityVMTest : BaseTest() {
 
     private fun makeVM(inbox: IncomingShareInbox = IncomingShareInbox()) = MainActivityVM(
         dispatcherProvider = dispatcherProvider,
+        appScope = CoroutineScope(Dispatchers.Unconfined),
         generalSettings = generalSettings,
+        appTheme = appTheme,
+        upgradeRepo = upgradeRepo,
         fileShareSettings = fileShareSettings,
         incomingShareInbox = inbox,
         syncSettings = syncSettings,
@@ -75,6 +90,28 @@ class MainActivityVMTest : BaseTest() {
     private fun fakeUri(scheme: String, path: String): Uri = mockk<Uri>().also {
         every { it.scheme } returns scheme
         every { it.toString() } returns "$scheme://$path"
+    }
+
+    @Test
+    fun `returning to the app asks the billing repo for a fresh answer`() {
+        makeVM().onResume()
+
+        coVerify(exactly = 1) { upgradeRepo.refresh() }
+    }
+
+    @Test
+    fun `returns while a refresh is still running don't queue another`() {
+        val release = CompletableDeferred<Unit>()
+        coEvery { upgradeRepo.refresh() } coAnswers { release.await() }
+        val vm = makeVM()
+
+        vm.onResume()
+        vm.onResume()
+        coVerify(exactly = 1) { upgradeRepo.refresh() }
+
+        release.complete(Unit)
+        vm.onResume()
+        coVerify(exactly = 2) { upgradeRepo.refresh() }
     }
 
     @Test

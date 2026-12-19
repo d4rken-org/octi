@@ -67,17 +67,19 @@ class ProStateTest : BaseTest() {
     }
 
     @Test
-    fun `maps a settled error Info to Error`() = runTest2 {
-        val boom = IOException("billing broke")
+    fun `maps a settled error Info without grace to Locked`() = runTest2 {
         val repo = mockk<UpgradeRepo>()
-        every { repo.upgradeInfo } returns flowOf(info(isPro = false, isSettled = true, error = boom))
+        every { repo.upgradeInfo } returns flowOf(info(isPro = false, isSettled = true, error = IOException("billing broke")))
 
-        val emissions = repo.proState().toList()
+        repo.proState().toList() shouldBe listOf(ProState.Checking, ProState.Locked)
+    }
 
-        emissions[0] shouldBe ProState.Checking
-        val error = emissions[1]
-        error.shouldBeInstanceOf<ProState.Error>()
-        error.cause shouldBe boom
+    @Test
+    fun `maps a settled error Info inside grace to Unlocked`() = runTest2 {
+        val repo = mockk<UpgradeRepo>()
+        every { repo.upgradeInfo } returns flowOf(info(isPro = true, isSettled = true, error = IOException("billing broke")))
+
+        repo.proState().toList() shouldBe listOf(ProState.Checking, ProState.Unlocked)
     }
 
     @Test

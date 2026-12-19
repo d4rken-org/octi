@@ -21,13 +21,12 @@ import eu.darken.octi.common.debug.recording.core.LogSession
 import eu.darken.octi.common.flow.setupCommonEventHandlers
 import eu.darken.octi.common.flow.DynamicStateFlow
 import eu.darken.octi.common.flow.SingleEventFlow
+import eu.darken.octi.common.theming.ThemeState
 import eu.darken.octi.common.uix.ViewModel4
-import eu.darken.octi.main.core.GeneralSettings
-import eu.darken.octi.main.core.themeStateBlocking
-import kotlinx.coroutines.flow.SharingStarted
+import eu.darken.octi.main.core.AppTheme
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
 import java.io.File
 import javax.inject.Inject
 import kotlin.time.Duration
@@ -39,15 +38,11 @@ class RecorderActivityVM @Inject constructor(
     dispatcherProvider: DispatcherProvider,
     @ApplicationContext private val context: Context,
     private val webpageTool: WebpageTool,
-    private val generalSettings: GeneralSettings,
+    appTheme: AppTheme,
     private val sessionManager: DebugSessionManager,
 ) : ViewModel4(dispatcherProvider) {
 
-    val themeState = generalSettings.themeState.stateIn(
-        vmScope,
-        SharingStarted.Eagerly,
-        generalSettings.themeStateBlocking,
-    )
+    val themeState: StateFlow<ThemeState> = appTheme.state
 
     private val sessionDirPath: String? = handle.get<String>(RecorderActivity.SESSION_DIR)
     private val session: LogSession? = sessionDirPath?.let { LogSession(File(it)) }

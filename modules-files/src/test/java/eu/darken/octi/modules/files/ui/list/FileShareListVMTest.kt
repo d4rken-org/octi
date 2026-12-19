@@ -192,9 +192,7 @@ class FileShareListVMTest : BaseTest() {
             override val upgradedAt: kotlin.time.Instant? = null
             override val error: Throwable? = null
         }
-        // Hot flow (not flowOf): the settled-gate helpers wait on `first { it.isPro }`, and a cold
-        // completing flow would surface NoSuchElementException (mis-read as fail-open) for a
-        // never-Pro user instead of the intended timeout-then-deny.
+        // Hot flow (not flowOf), like the production repos' shared flows.
         return mockk<UpgradeRepo>(relaxed = true).apply {
             every { upgradeInfo } returns MutableStateFlow(info)
         }
@@ -717,7 +715,7 @@ class FileShareListVMTest : BaseTest() {
     @Test
     fun `free user with 1 own file - onShareFile emits AtLimit and skips upload`() = runTest2 {
         setupBaseMocks(selfFiles = listOf(makeFile(blobKey = "self-1")))
-        // Bind the VM to the test scheduler so isProSettled's 5s withTimeoutOrNull advances in
+        // Bind the VM to the test scheduler so a hasProAccess() settle wait advances in
         // virtual time instead of a real wall-clock wait.
         val vm = makeVM(
             fakeUpgradeRepo(isPro = false),
@@ -741,7 +739,7 @@ class FileShareListVMTest : BaseTest() {
         val uriC = mockk<android.net.Uri>(relaxed = true)
         coEvery { fileShareService.shareFile(any()) } returns FileShareService.ShareResult.Success
 
-        // Bind the VM to the test scheduler so isProSettled's 5s withTimeoutOrNull advances in
+        // Bind the VM to the test scheduler so a hasProAccess() settle wait advances in
         // virtual time instead of a real wall-clock wait.
         val vm = makeVM(
             fakeUpgradeRepo(isPro = false),
@@ -763,7 +761,7 @@ class FileShareListVMTest : BaseTest() {
         setupBaseMocks(selfFiles = listOf(makeFile(blobKey = "self-1")))
         val uri = mockk<android.net.Uri>(relaxed = true)
 
-        // Bind the VM to the test scheduler so isProSettled's 5s withTimeoutOrNull advances in
+        // Bind the VM to the test scheduler so a hasProAccess() settle wait advances in
         // virtual time instead of a real wall-clock wait.
         val vm = makeVM(
             fakeUpgradeRepo(isPro = false),
@@ -783,7 +781,7 @@ class FileShareListVMTest : BaseTest() {
         val uri = mockk<android.net.Uri>(relaxed = true)
         val token = incomingShareInbox.enqueue(listOf(uri))
 
-        // Bind the VM to the test scheduler so isProSettled's 5s withTimeoutOrNull advances in
+        // Bind the VM to the test scheduler so a hasProAccess() settle wait advances in
         // virtual time instead of a real wall-clock wait.
         val vm = makeVM(
             fakeUpgradeRepo(isPro = false),

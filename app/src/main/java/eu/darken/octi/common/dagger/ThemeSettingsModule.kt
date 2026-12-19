@@ -5,7 +5,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import eu.darken.octi.common.theming.ThemeSettings
-import eu.darken.octi.main.core.GeneralSettings
+import eu.darken.octi.main.core.AppTheme
 import javax.inject.Singleton
 
 @Module
@@ -14,5 +14,5 @@ abstract class ThemeSettingsModule {
 
     @Binds
     @Singleton
-    abstract fun bindThemeSettings(impl: GeneralSettings): ThemeSettings
+    abstract fun bindThemeSettings(impl: AppTheme): ThemeSettings
 }

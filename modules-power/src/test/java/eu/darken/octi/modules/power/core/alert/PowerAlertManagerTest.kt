@@ -1,6 +1,7 @@
 package eu.darken.octi.modules.power.core.alert
 
 import eu.darken.octi.common.datastore.DataStoreValue
+import eu.darken.octi.common.upgrade.UpgradeRepo
 import eu.darken.octi.module.core.BaseModuleRepo
 import eu.darken.octi.module.core.ModuleData
 import eu.darken.octi.modules.meta.MetaModule
@@ -20,8 +21,10 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 import testhelpers.coroutine.runTest2
@@ -244,10 +247,110 @@ class PowerAlertManagerTest : BaseTest() {
         events.flow.value shouldBe emptySet()
     }
 
+    @Test
+    fun `without Pro a triggered rule raises no alert and keeps the rule`() = runTest2 {
+        val rule = BatteryLowAlertRule(deviceId = remoteDevice, threshold = 0.3f)
+        val rules = statefulValue(setOf<PowerAlertRule>(rule))
+        val events = statefulValue(setOf<PowerAlertRule.Event>())
+        val powerStates = MutableStateFlow(
+            powerState(remote = powerInfo(status = PowerInfo.Status.DISCHARGING, level = 20))
+        )
+
+        val manager = setupManager(rules, events, powerStates, isPro = MutableStateFlow(false))
+        advanceTimeBy(1_100)
+        advanceUntilIdle()
+        manager.checkAlerts()
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { notifications.show(any(), any(), any()) }
+        events.flow.value shouldBe emptySet()
+        rules.flow.value shouldBe setOf(rule)
+    }
+
+    @Test
+    fun `losing Pro withdraws a shown alert and regaining it raises the alert again`() = runTest2 {
+        val rule = BatteryLowAlertRule(deviceId = remoteDevice, threshold = 0.3f)
+        val rules = statefulValue(setOf<PowerAlertRule>(rule))
+        val events = statefulValue(setOf<PowerAlertRule.Event>())
+        val powerStates = MutableStateFlow(
+            powerState(remote = powerInfo(status = PowerInfo.Status.DISCHARGING, level = 20))
+        )
+        val isPro = MutableStateFlow(true)
+
+        setupManager(rules, events, powerStates, isPro = isPro)
+        advanceTimeBy(1_100)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { notifications.show(rule, any(), any()) }
+
+        isPro.value = false
+        runCurrent()
+        coVerify(exactly = 1) { notifications.dismiss(rule) }
+        events.flow.value shouldBe emptySet()
+        rules.flow.value shouldBe setOf(rule)
+
+        isPro.value = true
+        runCurrent()
+        coVerify(exactly = 2) { notifications.show(rule, any(), any()) }
+    }
+
+    @Test
+    fun `a dismissed alert stays quiet through losing and regaining Pro`() = runTest2 {
+        val rule = BatteryLowAlertRule(deviceId = remoteDevice, threshold = 0.3f)
+        val rules = statefulValue(setOf<PowerAlertRule>(rule))
+        val dismissed = PowerAlertRule.Event(id = rule.id, notifiedAt = Clock.System.now(), dismissedAt = Clock.System.now())
+        val events = statefulValue(setOf(dismissed))
+        val powerStates = MutableStateFlow(
+            powerState(remote = powerInfo(status = PowerInfo.Status.DISCHARGING, level = 20))
+        )
+        val isPro = MutableStateFlow(true)
+
+        setupManager(rules, events, powerStates, isPro = isPro)
+        advanceTimeBy(1_100)
+        advanceUntilIdle()
+
+        isPro.value = false
+        runCurrent()
+        isPro.value = true
+        runCurrent()
+
+        coVerify(exactly = 0) { notifications.show(any(), any(), any()) }
+        events.flow.value.single().dismissedAt shouldBe dismissed.dismissedAt
+    }
+
+    @Test
+    fun `a dismissal ends with its alert even without Pro`() = runTest2 {
+        val rule = BatteryLowAlertRule(deviceId = remoteDevice, threshold = 0.3f)
+        val rules = statefulValue(setOf<PowerAlertRule>(rule))
+        val dismissed = PowerAlertRule.Event(id = rule.id, notifiedAt = Clock.System.now(), dismissedAt = Clock.System.now())
+        val events = statefulValue(setOf(dismissed))
+        val powerStates = MutableStateFlow(
+            powerState(remote = powerInfo(status = PowerInfo.Status.DISCHARGING, level = 20))
+        )
+        val isPro = MutableStateFlow(false)
+
+        setupManager(rules, events, powerStates, isPro = isPro)
+        advanceTimeBy(1_100)
+        advanceUntilIdle()
+        events.flow.value shouldBe setOf(dismissed)
+
+        // Recovered and triggered again while free: a new alert, the old dismissal no longer applies.
+        powerStates.value = powerState(remote = powerInfo(status = PowerInfo.Status.CHARGING, level = 60))
+        advanceTimeBy(1_100)
+        events.flow.value shouldBe emptySet()
+        powerStates.value = powerState(remote = powerInfo(status = PowerInfo.Status.DISCHARGING, level = 15))
+        advanceTimeBy(1_100)
+        coVerify(exactly = 0) { notifications.show(any(), any(), any()) }
+
+        isPro.value = true
+        runCurrent()
+        coVerify(exactly = 1) { notifications.show(rule, any(), any()) }
+    }
+
     private fun kotlinx.coroutines.test.TestScope.setupManager(
         rules: StatefulValue<Set<PowerAlertRule>>,
         events: StatefulValue<Set<PowerAlertRule.Event>>,
         powerStates: MutableStateFlow<BaseModuleRepo.State<PowerInfo>>,
+        isPro: MutableStateFlow<Boolean> = MutableStateFlow(true),
     ): PowerAlertManager {
         every { powerRepo.state } returns powerStates
         every { metaRepo.state } returns MutableStateFlow(
@@ -267,7 +370,20 @@ class PowerAlertManagerTest : BaseTest() {
             powerSettings = powerSettings,
             notifications = notifications,
             metaRepo = metaRepo,
+            upgradeRepo = upgradeRepo(isPro),
         )
+    }
+
+    private fun upgradeRepo(isPro: MutableStateFlow<Boolean>): UpgradeRepo = mockk<UpgradeRepo>().apply {
+        every { upgradeInfo } returns isPro.map { pro ->
+            object : UpgradeRepo.Info {
+                override val type = UpgradeRepo.Type.FOSS
+                override val isPro = pro
+                override val isSettled = true
+                override val upgradedAt: Instant? = null
+                override val error: Throwable? = null
+            }
+        }
     }
 
     private fun powerState(

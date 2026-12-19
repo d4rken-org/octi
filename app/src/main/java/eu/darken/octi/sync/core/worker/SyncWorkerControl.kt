@@ -19,6 +19,7 @@ import eu.darken.octi.common.flow.combine
 import eu.darken.octi.common.flow.setupCommonEventHandlers
 import eu.darken.octi.common.flow.shareLatest
 import eu.darken.octi.common.upgrade.UpgradeRepo
+import eu.darken.octi.common.upgrade.proAccess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -63,27 +64,13 @@ class SyncWorkerControl @Inject constructor(
         .setupCommonEventHandlers(TAG) { "workerState" }
         .shareLatest(scope)
 
-    /**
-     * Reactive, three-way read of the Pro entitlement for scheduling. [UNDETERMINED] is distinct
-     * from [FREE] on purpose: on a GPlay cold start (or a billing error) the entitlement is not yet
-     * definitive, and treating that as free would cancel a paying user's charging worker until
-     * billing settles. Only a settled, error-free non-Pro state is a real [FREE].
-     */
-    private enum class ProEntitlement { PRO, FREE, UNDETERMINED }
-
-    private fun UpgradeRepo.Info.toEntitlement(): ProEntitlement = when {
-        isPro -> ProEntitlement.PRO
-        error != null || !isSettled -> ProEntitlement.UNDETERMINED
-        else -> ProEntitlement.FREE
-    }
-
     private data class SchedulerConfig(
         val isEnabled: Boolean,
         val interval: Int,
         val onMobile: Boolean,
         val chargingEnabled: Boolean,
         val chargingInterval: Int,
-        val entitlement: ProEntitlement,
+        val isPro: Boolean,
     )
 
     fun start() {
@@ -94,15 +81,15 @@ class SyncWorkerControl @Inject constructor(
             syncSettings.backgroundSyncOnMobile.flow,
             syncSettings.backgroundSyncChargingEnabled.flow,
             syncSettings.backgroundSyncChargingInterval.flow,
-            upgradeRepo.upgradeInfo,
-        ) { isEnabled, interval, onMobile, chargingEnabled, chargingInterval, upgradeInfo ->
+            upgradeRepo.proAccess(),
+        ) { isEnabled, interval, onMobile, chargingEnabled, chargingInterval, isPro ->
             SchedulerConfig(
                 isEnabled = isEnabled,
                 interval = interval,
                 onMobile = onMobile,
                 chargingEnabled = chargingEnabled,
                 chargingInterval = chargingInterval,
-                entitlement = upgradeInfo.toEntitlement(),
+                isPro = isPro,
             )
         }
             .distinctUntilChanged()
@@ -146,42 +133,35 @@ class SyncWorkerControl @Inject constructor(
             Bugs.report(e)
         }
 
-        // Charging worker (Pro-gated). Entitlement drives a three-way decision so a not-yet-settled
-        // billing state can't cancel a paying user's charging sync on a cold start.
-        if (config.entitlement == ProEntitlement.UNDETERMINED) {
-            // Not definitive yet (cold-start seed or billing error): preserve whatever charging work
-            // already exists until the entitlement resolves one way or the other.
-            log(TAG, INFO) { "Charging worker: entitlement undetermined, preserving existing work." }
-        } else {
-            try {
-                if (config.chargingEnabled && config.entitlement == ProEntitlement.PRO) {
-                    val constraints = Constraints.Builder()
-                        .setRequiredNetworkType(networkType)
-                        .setRequiresCharging(true)
-                        .build()
+        // Charging worker (Pro-gated): without Pro it is cancelled, the stored setting stays.
+        try {
+            if (config.chargingEnabled && config.isPro) {
+                val constraints = Constraints.Builder()
+                    .setRequiredNetworkType(networkType)
+                    .setRequiresCharging(true)
+                    .build()
 
-                    val workRequest = PeriodicWorkRequestBuilder<SyncWorker>(
-                        config.chargingInterval.coerceAtLeast(15).minutes.toJavaDuration()
-                    ).apply {
-                        setConstraints(constraints)
-                    }.build()
+                val workRequest = PeriodicWorkRequestBuilder<SyncWorker>(
+                    config.chargingInterval.coerceAtLeast(15).minutes.toJavaDuration()
+                ).apply {
+                    setConstraints(constraints)
+                }.build()
 
-                    log(TAG, VERBOSE) { "Charging worker request: $workRequest" }
+                log(TAG, VERBOSE) { "Charging worker request: $workRequest" }
 
-                    workerManager.enqueueUniquePeriodicWork(
-                        WORKER_NAME_CHARGING,
-                        ExistingPeriodicWorkPolicy.UPDATE,
-                        workRequest,
-                    )
-                    log(TAG, INFO) { "Charging worker enqueued" }
-                } else {
-                    workerManager.cancelUniqueWork(WORKER_NAME_CHARGING)
-                    log(TAG, INFO) { "Charging worker canceled." }
-                }
-            } catch (e: Exception) {
-                log(TAG, ERROR) { "Charging worker operation failed: ${e.asLog()}" }
-                Bugs.report(e)
+                workerManager.enqueueUniquePeriodicWork(
+                    WORKER_NAME_CHARGING,
+                    ExistingPeriodicWorkPolicy.UPDATE,
+                    workRequest,
+                )
+                log(TAG, INFO) { "Charging worker enqueued" }
+            } else {
+                workerManager.cancelUniqueWork(WORKER_NAME_CHARGING)
+                log(TAG, INFO) { "Charging worker canceled." }
             }
+        } catch (e: Exception) {
+            log(TAG, ERROR) { "Charging worker operation failed: ${e.asLog()}" }
+            Bugs.report(e)
         }
     }
 

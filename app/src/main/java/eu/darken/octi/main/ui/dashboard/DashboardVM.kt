@@ -470,10 +470,8 @@ class DashboardVM @Inject constructor(
         // Collect all known module IDs for normalization
         val allModuleIds = ALL_MODULE_IDS
 
-        // The device limit is only enforced when the entitlement is DEFINITIVELY non-Pro (settled,
-        // error-free, not Pro — the hard-lock state). On a GPlay cold start the seed reports non-Pro
-        // while unsettled; treating that as free here would flash the limit at a paying user before
-        // billing settles. An error state also fails open for the same reason.
+        // The device limit applies once the entitlement has settled as not Pro. Before that, the
+        // GPlay cold-start seed would flash the limit at a paying user who has no local history yet.
         val entitlementLocked = upgradeInfo.isHardLocked()
 
         // Apply device limit status and tile layout dynamically based on position after reordering

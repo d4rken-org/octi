@@ -3,6 +3,7 @@ package eu.darken.octi.main.ui
 import android.content.Intent
 import android.net.Uri
 import dagger.hilt.android.lifecycle.HiltViewModel
+import eu.darken.octi.common.coroutine.AppScope
 import eu.darken.octi.common.coroutine.DispatcherProvider
 import eu.darken.octi.common.datastore.valueBlocking
 import eu.darken.octi.common.debug.logging.Logging.Priority.INFO
@@ -13,31 +14,49 @@ import eu.darken.octi.common.navigation.FileShareDeeplink
 import eu.darken.octi.common.navigation.Nav
 import eu.darken.octi.common.navigation.NavigationDestination
 import eu.darken.octi.common.navigation.WidgetDeeplink
+import eu.darken.octi.common.theming.ThemeState
 import eu.darken.octi.common.uix.ViewModel4
+import eu.darken.octi.common.upgrade.UpgradeRepo
+import eu.darken.octi.main.core.AppTheme
 import eu.darken.octi.main.core.GeneralSettings
-import eu.darken.octi.main.core.themeStateBlocking
 import eu.darken.octi.modules.files.core.FileShareSettings
 import eu.darken.octi.modules.files.core.IncomingShareInbox
 import eu.darken.octi.sync.core.SyncSettings
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
 
 @HiltViewModel
 class MainActivityVM @Inject constructor(
     dispatcherProvider: DispatcherProvider,
+    @AppScope private val appScope: CoroutineScope,
     private val generalSettings: GeneralSettings,
+    appTheme: AppTheme,
+    private val upgradeRepo: UpgradeRepo,
     private val fileShareSettings: FileShareSettings,
     private val incomingShareInbox: IncomingShareInbox,
     private val syncSettings: SyncSettings,
 ) : ViewModel4(dispatcherProvider = dispatcherProvider) {
 
-    val themeState = generalSettings.themeState.stateIn(
-        vmScope,
-        SharingStarted.Eagerly,
-        generalSettings.themeStateBlocking,
-    )
+    val themeState: StateFlow<ThemeState> = appTheme.state
+
+    private val resumeRefreshRunning = AtomicBoolean(false)
+
+    // One Play lookup per return to the app: a wrong or missing answer heals without the upgrade
+    // screen. On appScope, so leaving the app right away doesn't cancel it. Returns while one is still
+    // running don't queue another.
+    fun onResume() {
+        if (!resumeRefreshRunning.compareAndSet(false, true)) return
+        launch(appScope) {
+            try {
+                upgradeRepo.refresh()
+            } finally {
+                resumeRefreshRunning.set(false)
+            }
+        }
+    }
 
     val startDestination: NavigationDestination
         get() = if (generalSettings.isOnboardingDone.valueBlocking) {
