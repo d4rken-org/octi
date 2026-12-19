@@ -7,25 +7,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import eu.darken.octi.common.compose.Preview2
-import eu.darken.octi.common.compose.PreviewWrapper
 
 @Composable
 fun SettingsCategoryHeader(
     text: String,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.Medium,
-        modifier = modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier = modifier.padding(start = 16.dp, top = 24.dp, end = 16.dp, bottom = 8.dp),
     )
-}
-
-@Preview2
-@Composable
-private fun SettingsCategoryHeaderPreview() = PreviewWrapper {
-    SettingsCategoryHeader(text = "Other")
 }

@@ -8,10 +8,12 @@ import eu.darken.octi.common.theming.ThemeColor
 import eu.darken.octi.common.theming.ThemeMode
 import eu.darken.octi.common.theming.ThemeStyle
 import eu.darken.octi.common.navigation.Nav
+import eu.darken.octi.common.theming.ThemeState
 import eu.darken.octi.common.uix.ViewModel4
 import eu.darken.octi.common.upgrade.UpgradeRepo
 import eu.darken.octi.common.upgrade.hasProAccess
 import eu.darken.octi.main.core.GeneralSettings
+import eu.darken.octi.main.core.effectiveTheme
 import eu.darken.octi.main.core.updater.UpdateChecker
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
@@ -44,13 +46,15 @@ class GeneralSettingsVM @Inject constructor(
             generalSettings.themeColor.flow,
         ) { style, color -> style to color },
     ) { upgrade, isUpdateCheckSupported, isUpdateCheckEnabled, themeMode, (themeStyle, themeColor) ->
+        // Effective theme. Counterpart: AppTheme.state
+        val theme = effectiveTheme(ThemeState(themeMode, themeStyle, themeColor), upgrade.isPro)
         State(
             isPro = upgrade.isPro,
             isUpdateCheckSupported = isUpdateCheckSupported,
             isUpdateCheckEnabled = isUpdateCheckEnabled,
-            themeMode = themeMode,
-            themeStyle = themeStyle,
-            themeColor = themeColor,
+            themeMode = theme.mode,
+            themeStyle = theme.style,
+            themeColor = theme.color,
         )
     }.asStateFlow()
 

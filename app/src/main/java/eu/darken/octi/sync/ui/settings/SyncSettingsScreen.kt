@@ -75,6 +75,7 @@ fun SyncSettingsScreenHost(vm: SyncSettingsVM = hiltViewModel()) {
             onChargingEnabledChanged = { enabled -> vm.setChargingEnabled(enabled) },
             onChargingIntervalChanged = { minutes -> vm.setChargingInterval(minutes) },
             onForegroundSyncEnabledChanged = { enabled -> vm.setForegroundSyncEnabled(enabled) },
+            onUpgrade = { vm.goUpgrade() },
         )
     }
 }
@@ -91,6 +92,7 @@ fun SyncSettingsScreen(
     onChargingEnabledChanged: (Boolean) -> Unit,
     onChargingIntervalChanged: (Int) -> Unit,
     onForegroundSyncEnabledChanged: (Boolean) -> Unit,
+    onUpgrade: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showDeviceLabelDialog by remember { mutableStateOf(false) }
@@ -128,7 +130,9 @@ fun SyncSettingsScreen(
             item {
                 SettingsBaseItem(
                     title = stringResource(R.string.sync_setting_devicelabel_label),
-                    subtitle = state.deviceLabel ?: stringResource(R.string.sync_setting_devicelabel_desc),
+                    subtitle = stringResource(R.string.sync_setting_devicelabel_desc),
+                    value = state.deviceLabel,
+                    showValueArrow = false,
                     icon = Icons.AutoMirrored.TwoTone.Label,
                     onClick = { showDeviceLabelDialog = true },
                 )
@@ -191,10 +195,10 @@ fun SyncSettingsScreen(
                     checked = state.backgroundSyncChargingEnabled,
                     onCheckedChange = onChargingEnabledChanged,
                     enabled = state.backgroundSyncEnabled,
-                    requiresUpgrade = !state.isPro,
+                    onUpgrade = if (state.isPro) null else onUpgrade,
                 )
             }
-            if (state.backgroundSyncChargingEnabled && state.isPro && state.backgroundSyncEnabled) {
+            if (state.backgroundSyncChargingEnabled && state.backgroundSyncEnabled) {
                 item {
                     IntervalSliderItem(
                         title = stringResource(R.string.sync_setting_charging_interval_label),
@@ -381,6 +385,7 @@ private fun SyncSettingsScreenPreview() = PreviewWrapper {
         onChargingEnabledChanged = {},
         onChargingIntervalChanged = {},
         onForegroundSyncEnabledChanged = {},
+        onUpgrade = {},
     )
 }
 
@@ -408,5 +413,6 @@ private fun SyncSettingsScreenNonProPreview() = PreviewWrapper {
         onChargingEnabledChanged = {},
         onChargingIntervalChanged = {},
         onForegroundSyncEnabledChanged = {},
+        onUpgrade = {},
     )
 }

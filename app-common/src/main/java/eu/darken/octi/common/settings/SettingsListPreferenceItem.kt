@@ -38,6 +38,7 @@ fun <T> SettingsListPreferenceItem(
     entryLabel: @Composable (T) -> String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    disabledReason: String? = null,
     enabled: Boolean = true,
     requiresUpgrade: Boolean = false,
     onUpgradeClick: (() -> Unit)? = null,
@@ -48,17 +49,21 @@ fun <T> SettingsListPreferenceItem(
         if (requiresUpgrade) showDialog = false
     }
 
+    // A disabled row shows no badge: upgrading would not make it usable.
+    val locked = requiresUpgrade && enabled
     SettingsBaseItem(
         icon = icon,
         title = title,
-        subtitle = subtitle ?: entryLabel(selectedEntry),
+        subtitle = subtitle,
+        disabledReason = disabledReason,
+        value = entryLabel(selectedEntry),
         onClick = when {
-            requiresUpgrade -> onUpgradeClick ?: {}
+            locked -> onUpgradeClick ?: {}
             else -> { { showDialog = true } }
         },
         modifier = modifier,
         enabled = enabled,
-        requiresUpgrade = requiresUpgrade,
+        requiresUpgrade = locked,
     )
 
     if (showDialog && !requiresUpgrade) {
