@@ -100,7 +100,7 @@ class OctiServerUiContribution @Inject constructor() : ConnectorUiContribution {
         var showResetConfirmation by remember { mutableStateOf(false) }
         val unknownDeviceIssue = state.issues.filterIsInstance<OctiServerIssue.CurrentDeviceNotRegistered>().firstOrNull()
         val context = LocalContext.current
-        val canTogglePause = isPro || pauseReason == ConnectorPauseReason.AuthIssue
+        val canTogglePause = isPro || isPaused
         val isBusy = activeOperations.isNotEmpty()
         val pauseToggleInProgress = activeOperations.hasActivePauseToggle()
 

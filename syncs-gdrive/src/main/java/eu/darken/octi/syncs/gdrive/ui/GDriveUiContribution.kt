@@ -121,7 +121,7 @@ class GDriveUiContribution @Inject constructor() : ConnectorUiContribution {
 
                 ConnectorPauseRow(
                     isPaused = isPaused,
-                    showPauseSwitch = isPro,
+                    showPauseSwitch = isPro || isPaused,
                     isInProgress = pauseToggleInProgress,
                     onTogglePause = onTogglePause,
                 )

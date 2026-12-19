@@ -135,13 +135,14 @@ class SyncListVM @Inject constructor(
 
     fun togglePause(connectorId: ConnectorId) = launch {
         log(TAG) { "togglePause($connectorId)" }
-        val pauseReason = syncSettings.pauseReason(connectorId)
-        val isRepairResume = pauseReason == ConnectorPauseReason.AuthIssue
-        if (!upgradeRepo.hasProAccess() && !isRepairResume) {
+        // Pausing needs Pro, resuming never does: a lapsed user must be able to undo their pause.
+        val isResume = syncSettings.pauseReason(connectorId) != null
+        if (!isResume && !upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
-        syncManager.togglePause(connectorId)
+        // The checked target, so a second tap can't turn this resume into a pause.
+        syncManager.togglePause(connectorId, paused = !isResume)
     }
 
     fun forceSync(connectorId: ConnectorId) = launch(appScope) {
