@@ -33,6 +33,7 @@ import eu.darken.octi.module.core.ModuleManager
 import eu.darken.octi.modules.apps.core.AppsInfo
 import eu.darken.octi.modules.apps.core.getInstallerIntent
 import eu.darken.octi.modules.clipboard.ClipboardHandler
+import eu.darken.octi.notifications.RemoteNotificationSnapshot
 import eu.darken.octi.modules.clipboard.ClipboardInfo
 import eu.darken.octi.modules.connectivity.core.ConnectivityInfo
 import eu.darken.octi.modules.files.core.FileShareInfo
@@ -283,6 +284,7 @@ class DashboardVM @Inject constructor(
         ) : ModuleItem
 
         data class Connectivity(val data: ModuleData<ConnectivityInfo>) : ModuleItem
+        data class Notifications(val data: ModuleData<RemoteNotificationSnapshot>) : ModuleItem
         data class Apps(val data: ModuleData<AppsInfo>) : ModuleItem
         data class Clipboard(
             val data: ModuleData<ClipboardInfo>,
@@ -767,6 +769,10 @@ class DashboardVM @Inject constructor(
                                     .any { WIFI_PERMISSIONS.contains(it) } && deviceId == syncSettings.deviceId,
                             )
 
+                            is RemoteNotificationSnapshot -> ModuleItem.Notifications(
+                                data = moduleData as ModuleData<RemoteNotificationSnapshot>,
+                            )
+
                             is AppsInfo -> ModuleItem.Apps(
                                 data = moduleData as ModuleData<AppsInfo>,
                             )
@@ -1163,12 +1169,14 @@ class DashboardVM @Inject constructor(
             WifiInfo::class,
             ClipboardInfo::class,
             FileShareInfo::class,
+            RemoteNotificationSnapshot::class,
             AppsInfo::class,
         )
         private val ALL_MODULE_IDS = setOf(
             "eu.darken.octi.module.core.power",
             "eu.darken.octi.module.core.wifi",
             "eu.darken.octi.module.core.connectivity",
+            "eu.darken.octi.module.core.notifications",
             "eu.darken.octi.module.core.apps",
             "eu.darken.octi.module.core.clipboard",
             "eu.darken.octi.module.core.files",

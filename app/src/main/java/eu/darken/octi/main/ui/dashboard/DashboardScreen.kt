@@ -422,6 +422,7 @@ fun DashboardScreen(
             is DashboardVM.ModuleItem.Connectivity -> showConnectivityDetail = target
             is DashboardVM.ModuleItem.Clipboard -> showClipboardDetail = target
             is DashboardVM.ModuleItem.Wifi,
+            is DashboardVM.ModuleItem.Notifications,
             is DashboardVM.ModuleItem.Apps,
             is DashboardVM.ModuleItem.FileShare,
             is DashboardVM.ModuleItem.Meta -> {
@@ -2053,6 +2054,7 @@ private fun buildAvailableModuleIds(moduleItems: List<DashboardVM.ModuleItem>): 
             is DashboardVM.ModuleItem.Power -> "eu.darken.octi.module.core.power"
             is DashboardVM.ModuleItem.Wifi -> "eu.darken.octi.module.core.wifi"
             is DashboardVM.ModuleItem.Connectivity -> "eu.darken.octi.module.core.connectivity"
+            is DashboardVM.ModuleItem.Notifications -> "eu.darken.octi.module.core.notifications"
             is DashboardVM.ModuleItem.Apps -> "eu.darken.octi.module.core.apps"
             is DashboardVM.ModuleItem.Clipboard -> "eu.darken.octi.module.core.clipboard"
             is DashboardVM.ModuleItem.FileShare -> "eu.darken.octi.module.core.files"
