@@ -152,6 +152,7 @@ fun NetworkWidgetContent(
     val tileSpacing = NetworkWidgetSizing.ROW_SPACING
     val compactSpacing = NetworkWidgetSizing.INTER_ROW_SPACER
 
+    val compact = androidx.glance.LocalSize.current.width < 80.dp
     GlanceTheme {
         Box(
             modifier = GlanceModifier
@@ -167,9 +168,17 @@ fun NetworkWidgetContent(
                 .then(
                     if (openApp != null) GlanceModifier.clickable(openApp) else GlanceModifier
                 )
-                .padding(NetworkWidgetSizing.OUTER_PADDING),
+                .padding(if (compact) 2.dp else NetworkWidgetSizing.OUTER_PADDING),
         ) {
-            if (showEmptyState) {
+            if (compact) {
+                Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = allDevices.count { !it.isStale }.toString(),
+                        style = TextStyle(color = onContainer, fontSize = 12.sp),
+                        maxLines = 1,
+                    )
+                }
+            } else if (showEmptyState) {
                 val emptyStateRes = if (allowedDeviceIds.isNullOrEmpty()) {
                     CommonR.string.widget_no_sync_devices_label
                 } else {

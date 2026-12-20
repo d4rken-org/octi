@@ -166,6 +166,7 @@ fun ClipboardWidgetContent(
         if (slots.showOverflow) add(ClipboardDisplayRow.Overflow(overflowCount))
     }
 
+    val compact = androidx.glance.LocalSize.current.width < 80.dp
     GlanceTheme {
         Box(
             modifier = GlanceModifier
@@ -181,9 +182,17 @@ fun ClipboardWidgetContent(
                 .then(
                     if (openApp != null) GlanceModifier.clickable(openApp) else GlanceModifier
                 )
-                .padding(ClipboardWidgetSizing.OUTER_PADDING),
+                .padding(if (compact) 2.dp else ClipboardWidgetSizing.OUTER_PADDING),
         ) {
-            Column(modifier = GlanceModifier.fillMaxSize()) {
+            if (compact) {
+                Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = allDevices.count { it.hasCopyableContent && !it.isStale }.toString(),
+                        style = TextStyle(color = onContainer, fontSize = 12.sp),
+                        maxLines = 1,
+                    )
+                }
+            } else Column(modifier = GlanceModifier.fillMaxSize()) {
                 if (showEmptyState) {
                     val emptyStateRes = if (allowedDeviceIds.isNullOrEmpty()) {
                         CommonR.string.widget_no_sync_devices_label
