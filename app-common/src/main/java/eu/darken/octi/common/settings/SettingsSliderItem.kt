@@ -9,6 +9,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import eu.darken.octi.common.compose.Preview2
 import eu.darken.octi.common.compose.PreviewWrapper
@@ -28,12 +30,13 @@ fun SettingsSliderItem(
     onValueChangeFinished: (() -> Unit)? = null,
     onValueLabelClick: (() -> Unit)? = null,
 ) {
+    val label = valueLabel?.invoke(value)
     Column(modifier = modifier.fillMaxWidth()) {
         SettingsBaseItem(
             icon = icon,
             title = title,
             subtitle = subtitle,
-            value = valueLabel?.invoke(value),
+            value = label,
             showValueArrow = false,
             onClick = onValueLabelClick ?: {},
             enabled = enabled,
@@ -48,7 +51,9 @@ fun SettingsSliderItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 56.dp)
-                .padding(bottom = 8.dp),
+                .padding(bottom = 8.dp)
+                // Speak the value as shown ("1h"), not the raw slider position ("2.0").
+                .then(if (label != null) Modifier.semantics { stateDescription = label } else Modifier),
         )
     }
 }
