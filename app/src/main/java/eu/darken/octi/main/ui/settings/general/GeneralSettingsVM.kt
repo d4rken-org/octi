@@ -34,6 +34,7 @@ class GeneralSettingsVM @Inject constructor(
         val themeMode: ThemeMode,
         val themeStyle: ThemeStyle,
         val themeColor: ThemeColor,
+        val temperatureUnit: String = "AUTO",
     )
 
     val state = combine(
@@ -44,8 +45,9 @@ class GeneralSettingsVM @Inject constructor(
         combine(
             generalSettings.themeStyle.flow,
             generalSettings.themeColor.flow,
-        ) { style, color -> style to color },
-    ) { upgrade, isUpdateCheckSupported, isUpdateCheckEnabled, themeMode, (themeStyle, themeColor) ->
+            generalSettings.temperatureUnit.flow,
+        ) { style, color, unit -> Triple(style, color, unit) },
+    ) { upgrade, isUpdateCheckSupported, isUpdateCheckEnabled, themeMode, (themeStyle, themeColor, temperatureUnit) ->
         // Effective theme. Counterpart: AppTheme.state
         val theme = effectiveTheme(ThemeState(themeMode, themeStyle, themeColor), upgrade.isPro)
         State(
@@ -55,6 +57,7 @@ class GeneralSettingsVM @Inject constructor(
             themeMode = theme.mode,
             themeStyle = theme.style,
             themeColor = theme.color,
+            temperatureUnit = temperatureUnit,
         )
     }.asStateFlow()
 
@@ -71,6 +74,10 @@ class GeneralSettingsVM @Inject constructor(
     fun setThemeColor(color: ThemeColor) = launch {
         if (!requirePro()) return@launch
         generalSettings.themeColor.value(color)
+    }
+
+    fun setTemperatureUnit(unit: String) = launch {
+        generalSettings.temperatureUnit.value(unit)
     }
 
     fun goUpgrade() = navTo(Nav.Main.Upgrade())

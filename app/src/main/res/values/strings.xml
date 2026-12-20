@@ -312,4 +312,8 @@
     <string name="upgrade_screen_navigate_up">Navigate up</string>
     <string name="upgrade_screen_progress_loading">Loading…</string>
 
+    <string name="temperature_unit_label">Temperature unit</string>
+    <string name="temperature_unit_auto">Automatic (system)</string>
+    <string name="temperature_unit_celsius">Celsius (°C)</string>
+    <string name="temperature_unit_fahrenheit">Fahrenheit (°F)</string>
 </resources>

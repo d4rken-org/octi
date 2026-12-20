@@ -265,4 +265,8 @@ I dispositivi possono vedersi solo se hanno un servizio di sincronizzazione comu
     <!-- Shared upgrade screen chrome (used by both flavors' upgrade screens). -->
     <string name="upgrade_screen_navigate_up">Torna su</string>
     <string name="upgrade_screen_progress_loading">Caricamento…</string>
+    <string name="temperature_unit_label">Unità di temperatura</string>
+    <string name="temperature_unit_auto">Automatica (sistema)</string>
+    <string name="temperature_unit_celsius">Celsius (°C)</string>
+    <string name="temperature_unit_fahrenheit">Fahrenheit (°F)</string>
 </resources>
