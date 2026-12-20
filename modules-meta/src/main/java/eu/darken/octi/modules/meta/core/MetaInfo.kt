@@ -32,6 +32,7 @@ data class MetaInfo(
 
     @SerialName("osType") val osType: String? = null,
     @SerialName("osVersionName") val osVersionName: String? = null,
+    @SerialName("sharedIntervalMinutes") val sharedIntervalMinutes: Int? = null,
 ) {
 
     val labelOrFallback: String

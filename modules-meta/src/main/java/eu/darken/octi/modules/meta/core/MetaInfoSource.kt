@@ -34,8 +34,14 @@ class MetaInfoSource @Inject constructor(
 
     private val deviceBootedAt: Instant = Clock.System.now() - SystemClock.elapsedRealtime().milliseconds
 
-    override val info: Flow<MetaInfo> = syncSettings.deviceLabel.flow
-        .flatMapLatest { deviceLabel ->
+    override val info: Flow<MetaInfo> = kotlinx.coroutines.flow.combine(
+        syncSettings.deviceLabel.flow,
+        syncSettings.intervalMode.flow,
+        syncSettings.backgroundSyncInterval.flow,
+    ) { label, mode, minutes ->
+        label to minutes.takeIf { mode == "publish" && it in 15..2880 }
+    }
+        .flatMapLatest { (deviceLabel, sharedInterval) ->
             flow {
                 while (currentCoroutineContext().isActive) {
                     val androidVersion = Build.VERSION.CODENAME.let {
@@ -45,6 +51,7 @@ class MetaInfoSource @Inject constructor(
                         deviceLabel = deviceLabel.takeIf { !it.isNullOrEmpty() },
 
                         deviceId = syncSettings.deviceId,
+                        sharedIntervalMinutes = sharedInterval,
 
                         octiVersionName = BuildConfigWrap.VERSION_NAME,
                         octiGitSha = BuildConfigWrap.GIT_SHA,

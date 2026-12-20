@@ -41,6 +41,8 @@ class SyncSettings @Inject constructor(
 
     val backgroundSyncEnabled = dataStore.createValue("sync.background.enabled", true)
 
+    // local, publish, or follow:<device id>. A follower never republishes.
+    val intervalMode = dataStore.createValue("sync.background.interval.mode", "local")
     val backgroundSyncInterval = dataStore.createValue("sync.background.interval.minutes", 60)
 
     val backgroundSyncOnMobile = dataStore.createValue("sync.background.mobile.enabled", true)

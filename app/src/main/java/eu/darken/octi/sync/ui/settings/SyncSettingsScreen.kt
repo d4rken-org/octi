@@ -62,10 +62,14 @@ fun SyncSettingsScreenHost(vm: SyncSettingsVM = hiltViewModel()) {
     ErrorEventHandler(vm)
     NavigationEventHandler(vm)
 
+    val sources by vm.intervalSources.collectAsState(initial = "local" to emptyMap<String, String>())
     val state by vm.state.collectAsState(initial = null)
     state?.let {
         SyncSettingsScreen(
             state = it,
+            intervalMode = sources.first,
+            intervalSources = sources.second,
+            onIntervalMode = { mode -> vm.selectIntervalMode(mode) },
             onNavigateUp = { vm.navUp() },
             onShowDashboardCardChanged = { enabled -> vm.setShowDashboardCard(enabled) },
             onDeviceLabelChanged = { label -> vm.setDeviceLabel(label) },
@@ -94,6 +98,9 @@ fun SyncSettingsScreen(
     onForegroundSyncEnabledChanged: (Boolean) -> Unit,
     onUpgrade: () -> Unit,
     modifier: Modifier = Modifier,
+    intervalMode: String = "local",
+    intervalSources: Map<String, String> = emptyMap(),
+    onIntervalMode: (String) -> Unit = {},
 ) {
     var showDeviceLabelDialog by remember { mutableStateOf(false) }
     var showCustomIntervalDialog by remember { mutableStateOf<IntervalDialogConfig?>(null) }
@@ -176,12 +183,28 @@ fun SyncSettingsScreen(
                 )
             }
             item {
+                eu.darken.octi.common.settings.SettingsListPreferenceItem(
+                    icon = Icons.TwoTone.Sync,
+                    title = stringResource(R.string.interval_origin),
+                    entries = (listOf("local", "publish") + intervalSources.keys + intervalMode).distinct(),
+                    selectedEntry = intervalMode,
+                    onEntrySelected = onIntervalMode,
+                    entryLabel = { key ->
+                        when (key) {
+                            "local" -> stringResource(R.string.interval_local)
+                            "publish" -> stringResource(R.string.interval_publish)
+                            else -> intervalSources[key] ?: stringResource(R.string.interval_missing)
+                        }
+                    },
+                )
+            }
+            item {
                 IntervalSliderItem(
                     title = stringResource(R.string.sync_setting_interval_label),
                     presets = BACKGROUND_PRESETS,
                     currentValue = state.backgroundSyncInterval,
                     onIntervalChanged = onBackgroundSyncIntervalChanged,
-                    enabled = state.backgroundSyncEnabled,
+                    enabled = state.backgroundSyncEnabled && !intervalMode.startsWith("follow:"),
                     minValue = 15,
                     maxValue = 2880,
                     onShowCustomDialog = { showCustomIntervalDialog = it },
