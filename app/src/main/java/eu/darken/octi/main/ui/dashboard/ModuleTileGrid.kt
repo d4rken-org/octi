@@ -164,6 +164,11 @@ private fun ModuleTileDispatch(
             onDetailClicked = { onConnectivityClicked(item) },
         )
 
+        is DashboardVM.ModuleItem.Notifications -> eu.darken.octi.notifications.RemoteNotificationTile(
+            snapshot = item.data.data,
+            modifier = modifier,
+        )
+
         is DashboardVM.ModuleItem.Apps -> AppsModuleTile(
             info = item.data.data,
             modifier = modifier,
@@ -218,6 +223,7 @@ private fun buildModuleIdMap(moduleItems: List<DashboardVM.ModuleItem>): Map<Str
             is DashboardVM.ModuleItem.Power -> "eu.darken.octi.module.core.power"
             is DashboardVM.ModuleItem.Wifi -> "eu.darken.octi.module.core.wifi"
             is DashboardVM.ModuleItem.Connectivity -> "eu.darken.octi.module.core.connectivity"
+            is DashboardVM.ModuleItem.Notifications -> "eu.darken.octi.module.core.notifications"
             is DashboardVM.ModuleItem.Apps -> "eu.darken.octi.module.core.apps"
             is DashboardVM.ModuleItem.Clipboard -> "eu.darken.octi.module.core.clipboard"
             is DashboardVM.ModuleItem.FileShare -> "eu.darken.octi.module.core.files"

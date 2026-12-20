@@ -1,0 +1,10 @@
+<resources>
+    <string name="remote_notifications_label">Notifiche remote</string>
+    <string name="remote_notifications_summary">Condividi i metadati delle notifiche tra dispositivi</string>
+    <string name="remote_notifications_count">Notifiche attive: %1$d</string>
+    <string name="remote_notifications_enable">Attiva sincronizzazione</string>
+    <string name="remote_notifications_packages">Nomi dei pacchetti separati da virgole</string>
+    <string name="remote_notifications_access">Gestisci accesso alle notifiche</string>
+    <string name="remote_notifications_alerts">Mostra un riepilogo su questo dispositivo</string>
+    <string name="remote_notifications_disclosure">Attiva su entrambi i dispositivi. Per inviare, concedi accesso alle notifiche Android e indica le app qui sotto. Lascia vuoto per ricevere soltanto. I dispositivi sincronizzati memorizzano nomi dei pacchetti, orari e ID, senza titoli o messaggi.</string>
+</resources>

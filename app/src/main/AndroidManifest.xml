@@ -63,6 +63,15 @@
             android:screenOrientation="sensor"
             tools:replace="screenOrientation" />
 
+        <service
+            android:name="eu.darken.octi.notifications.RemoteNotificationListener"
+            android:exported="false"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <!-- Debug stuff-->
         <activity
             android:name="eu.darken.octi.common.debug.recording.ui.RecorderActivity"

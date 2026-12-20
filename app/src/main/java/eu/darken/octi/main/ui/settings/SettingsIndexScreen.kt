@@ -110,6 +110,7 @@ fun SettingsIndexScreen(
                     onClick = onSyncSettings,
                 )
             }
+            item { eu.darken.octi.notifications.RemoteNotificationPreferences() }
             item {
                 SettingsBaseItem(
                     title = stringResource(R.string.modules_settings_label),

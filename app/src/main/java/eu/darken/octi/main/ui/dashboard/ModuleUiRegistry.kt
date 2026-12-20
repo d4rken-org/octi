@@ -3,6 +3,8 @@ package eu.darken.octi.main.ui.dashboard
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.InsertDriveFile
+import androidx.compose.material.icons.twotone.Notifications
+import eu.darken.octi.notifications.RemoteNotificationModule
 import androidx.compose.material.icons.twotone.Apps
 import androidx.compose.material.icons.twotone.BatteryFull
 import androidx.compose.material.icons.twotone.CellTower
@@ -43,6 +45,7 @@ object ModuleUiRegistry {
         ModuleUiSpec(ClipboardModule.MODULE_ID, Icons.TwoTone.ContentPaste, ClipboardR.string.module_clipboard_label, hasDashboardTile = true),
         ModuleUiSpec(FileShareModule.MODULE_ID, Icons.AutoMirrored.TwoTone.InsertDriveFile, FilesR.string.module_files_label, hasDashboardTile = true),
         ModuleUiSpec(AppsModule.MODULE_ID, Icons.TwoTone.Apps, AppsR.string.module_apps_label, hasDashboardTile = true),
+        ModuleUiSpec(RemoteNotificationModule.MODULE_ID, Icons.TwoTone.Notifications, eu.darken.octi.R.string.remote_notifications_label, hasDashboardTile = true),
         ModuleUiSpec(MetaModule.MODULE_ID, Icons.TwoTone.Info, MetaR.string.module_meta_label, hasDashboardTile = true),
     )
 

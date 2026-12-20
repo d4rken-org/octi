@@ -1,0 +1,10 @@
+<resources>
+    <string name="remote_notifications_label">Remote notifications</string>
+    <string name="remote_notifications_summary">Share notification metadata between devices</string>
+    <string name="remote_notifications_count">Active notifications: %1$d</string>
+    <string name="remote_notifications_enable">Enable sync</string>
+    <string name="remote_notifications_packages">Package names, comma separated</string>
+    <string name="remote_notifications_access">Manage notification access</string>
+    <string name="remote_notifications_alerts">Show a summary on this device</string>
+    <string name="remote_notifications_disclosure">Enable on both devices. To send, grant Android notification access and list apps below. An empty list only receives. Synced devices store package names, times and IDs, without titles or messages.</string>
+</resources>
