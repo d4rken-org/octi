@@ -121,6 +121,7 @@ internal data class NetworkDeviceTile(
     val localIp: String,
     val publicIp: String,
     val isStale: Boolean,
+    val vpnActive: Boolean? = null,
 )
 
 @Composable
@@ -278,6 +279,7 @@ internal fun buildDeviceTiles(
                     DateUtils.FORMAT_ABBREV_RELATIVE,
                 ),
                 connectionType = connData.data.connectionType,
+                vpnActive = connData.data.vpnActive,
                 localIp = connData.data.localAddressIpv4 ?: "\u2014",
                 publicIp = connData.data.publicIp ?: "\u2014",
                 isStale = connData.deviceId != selfDeviceId && StalenessUtil.isStale(lastActivity),
@@ -380,7 +382,7 @@ private fun NetworkDeviceTileContent(
                 )
                 Spacer(modifier = GlanceModifier.width(4.dp))
                 Text(
-                    text = device.deviceName,
+                    text = if (device.vpnActive == true) "VPN · ${device.deviceName}" else device.deviceName,
                     style = TextStyle(
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp,
@@ -521,7 +523,7 @@ private fun NetworkDeviceCompactRow(
             )
             Spacer(modifier = GlanceModifier.width(4.dp))
             Text(
-                text = device.deviceName,
+                text = if (device.vpnActive == true) "VPN · ${device.deviceName}" else device.deviceName,
                 style = TextStyle(
                     fontWeight = FontWeight.Bold,
                     fontSize = 11.sp,
