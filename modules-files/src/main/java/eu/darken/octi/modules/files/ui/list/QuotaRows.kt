@@ -122,6 +122,7 @@ internal fun quotaConnectorLabel(
     accountLabel: String?,
     collidingOctiSubtypes: Set<String>,
 ): String = when (connectorId.type) {
+    ConnectorType.WEBDAV -> "WebDAV"
     ConnectorType.GDRIVE -> {
         if (accountLabel.isNullOrBlank()) {
             stringResource(R.string.module_files_quota_label_gdrive)
@@ -142,6 +143,7 @@ internal fun quotaConnectorLabel(
 /** Short type label rendered in the connector card's chip. */
 @Composable
 internal fun quotaConnectorTypeLabel(connectorId: ConnectorId): String = when (connectorId.type) {
+    ConnectorType.WEBDAV -> "WebDAV"
     ConnectorType.GDRIVE -> stringResource(R.string.module_files_quota_label_gdrive)
     ConnectorType.OCTISERVER -> stringResource(R.string.module_files_quota_type_octiserver)
 }
@@ -157,6 +159,7 @@ internal fun quotaConnectorAccountText(
     accountLabel: String?,
     collidingOctiSubtypes: Set<String>,
 ): String? = when (connectorId.type) {
+    ConnectorType.WEBDAV -> "WebDAV"
     ConnectorType.GDRIVE -> accountLabel?.takeUnless { it.isBlank() }
     ConnectorType.OCTISERVER -> {
         val subtype = connectorId.subtype

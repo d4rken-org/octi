@@ -1,0 +1,17 @@
+<resources>
+    <string name="sync_webdav_type_label">WebDAV</string>
+    <string name="sync_webdav_collection_label">Cartella cifrata</string>
+    <string name="sync_webdav_type_collection_description">Usa una cartella HTTPS esistente con ETag forti. Un account, 16 MiB totali, senza allegati.</string>
+    <string name="sync_webdav_disconnect_confirmation_desc">Rimuovere questo dispositivo dall’archivio remoto e disconnettersi?</string>
+    <string name="sync_webdav_reset_confirmation_desc">Azzerare lo stato locale e aggiornare alla prossima sincronizzazione?</string>
+    <string name="sync_webdav_user">Nome utente</string>
+    <string name="sync_webdav_link">Inserisci la chiave segreta salvata durante la creazione dell’archivio.</string>
+    <string name="sync_webdav_save">Salva la chiave segreta in un gestore di password prima di connetterti. Serve per collegare altri dispositivi e non è recuperabile.</string>
+    <string name="sync_webdav_key">Chiave archivio</string>
+    <string name="sync_webdav_saved">Ho salvato la chiave</string>
+    <string name="sync_webdav_show">Mostra chiave</string>
+    <string name="sync_webdav_hide">Nascondi chiave</string>
+    <string name="sync_webdav_connect">Connetti</string>
+    <string name="sync_webdav_exists">Esiste già un archivio. Collegalo usando la chiave originale.</string>
+    <string name="sync_webdav_failure">Verifica cartella, credenziali, chiave e compatibilità del server. Disconnetti prima eventuali account WebDAV.</string>
+</resources>

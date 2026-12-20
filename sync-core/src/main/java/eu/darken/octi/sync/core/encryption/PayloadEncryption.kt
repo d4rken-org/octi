@@ -58,7 +58,7 @@ class PayloadEncryption(
         return KeySet(
             type = type,
             key = serialized.toByteString(),
-        ).also { log(TAG, VERBOSE) { "exportKeyset(): $it" } }
+        ).also { log(TAG, VERBOSE) { "Exported keyset" } }
     }
 
     /**
@@ -71,7 +71,7 @@ class PayloadEncryption(
         aeadPrimitive.encrypt(data.toByteArray(), associatedData)
     }
         .toByteString()
-        .also { log(TAG, VERBOSE) { "Encrypted: $data to $it" } }
+        .also { log(TAG, VERBOSE) { "Encrypted ${data.size} bytes" } }
 
     /** @see encrypt for [associatedData] behavior with legacy SIV keysets. */
     fun decrypt(data: ByteString, associatedData: ByteArray = ByteArray(0)): ByteString = if (isSiv) {
@@ -80,7 +80,7 @@ class PayloadEncryption(
         aeadPrimitive.decrypt(data.toByteArray(), associatedData)
     }
         .toByteString()
-        .also { log(TAG, VERBOSE) { "Decrypted: $data to $it" } }
+        .also { log(TAG, VERBOSE) { "Decrypted ${data.size} bytes" } }
 
 
     @Serializable
