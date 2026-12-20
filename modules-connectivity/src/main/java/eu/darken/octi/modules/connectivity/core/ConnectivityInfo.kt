@@ -11,6 +11,7 @@ data class ConnectivityInfo(
     @SerialName("localAddressIpv6") val localAddressIpv6: String?,
     @SerialName("gatewayIp") val gatewayIp: String?,
     @SerialName("dnsServers") val dnsServers: List<String>?,
+    @SerialName("vpnActive") val vpnActive: Boolean? = null,
 ) {
 
     @Serializable

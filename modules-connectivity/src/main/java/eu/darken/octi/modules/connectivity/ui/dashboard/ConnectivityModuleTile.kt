@@ -43,7 +43,7 @@ fun ConnectivityModuleTile(
         ConnectivityInfo.ConnectionType.ETHERNET -> stringResource(ConnectivityR.string.module_connectivity_type_ethernet_label)
         ConnectivityInfo.ConnectionType.NONE, null -> stringResource(ConnectivityR.string.module_connectivity_type_none_label)
     }
-    val isConnected = info.connectionType != null && info.connectionType != ConnectivityInfo.ConnectionType.NONE
+    val isConnected = info.vpnActive == true || info.connectionType != null && info.connectionType != ConnectivityInfo.ConnectionType.NONE
     val statusText = if (isConnected) {
         stringResource(ConnectivityR.string.module_connectivity_status_connected_label)
     } else {
@@ -58,7 +58,8 @@ fun ConnectivityModuleTile(
         MaterialTheme.colorScheme.surfaceContainerHighest
     }
 
-    val tileDescription = "$typeLabel $statusText $ipText"
+    val displayType = connectionLabel(typeLabel, info.connectionType, info.vpnActive)
+    val tileDescription = "$displayType $statusText $ipText"
 
     Surface(
         onClick = onDetailClicked,
@@ -78,7 +79,7 @@ fun ConnectivityModuleTile(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = typeLabel,
+                    text = displayType,
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Spacer(modifier = Modifier.width(6.dp))

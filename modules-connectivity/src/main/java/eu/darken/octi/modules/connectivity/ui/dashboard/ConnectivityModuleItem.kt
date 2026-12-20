@@ -48,7 +48,7 @@ fun ConnectivityModuleItem(
                 ConnectivityInfo.ConnectionType.NONE, null -> stringResource(ConnectivityR.string.module_connectivity_type_none_label)
             }
             Text(
-                text = "${stringResource(ConnectivityR.string.module_connectivity_detail_connection_type_label)}: $typeLabel",
+                text = "${stringResource(ConnectivityR.string.module_connectivity_detail_connection_type_label)}: ${connectionLabel(typeLabel, info.connectionType, info.vpnActive)}",
                 style = MaterialTheme.typography.bodyMedium,
             )
             val localIp = info.localAddressIpv4 ?: stringResource(ConnectivityR.string.module_connectivity_unknown_local_ip_label)

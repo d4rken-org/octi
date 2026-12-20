@@ -2,6 +2,11 @@ package eu.darken.octi.modules.connectivity.core
 
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.Network
+import android.os.Build
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import eu.darken.octi.common.debug.logging.Logging.Priority.WARN
 import eu.darken.octi.common.debug.logging.asLog
 import eu.darken.octi.common.debug.logging.log
@@ -22,10 +27,47 @@ class ConnectivityInfoSource @Inject constructor(
     private val connectivityManager: ConnectivityManager,
 ) : ModuleInfoSource<ConnectivityInfo> {
 
+    // The general network request can exclude virtual networks.
+    private val vpnState = callbackFlow<Boolean?> {
+        fun refresh() {
+            try {
+                val network = connectivityManager.activeNetwork
+                trySend(if (network == null) false else connectivityManager.getNetworkCapabilities(network)
+                    ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN))
+            } catch (_: SecurityException) {
+                trySend(null)
+            }
+        }
+
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) = refresh()
+            override fun onLost(network: Network) = refresh()
+            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) = refresh()
+        }
+        val registered = try {
+            if (Build.VERSION.SDK_INT >= 24) {
+                connectivityManager.registerDefaultNetworkCallback(callback)
+            } else {
+                val request = android.net.NetworkRequest.Builder()
+                    .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build()
+                connectivityManager.registerNetworkCallback(request, callback)
+            }
+            true
+        } catch (e: RuntimeException) {
+            log(TAG, WARN) { "VPN callback unavailable: ${e.asLog()}" }
+            false
+        }
+        refresh()
+        awaitClose {
+            if (registered) runCatching { connectivityManager.unregisterNetworkCallback(callback) }
+        }
+    }.distinctUntilChanged()
+
     override val info: Flow<ConnectivityInfo> = combine(
         networkStateProvider.networkState,
         publicIpProvider.publicIp,
-    ) { networkState, publicIp ->
+        vpnState,
+    ) { _, publicIp, vpn ->
         val connectionType = determineConnectionType()
         val linkProperties = try {
             connectivityManager.activeNetwork?.let { connectivityManager.getLinkProperties(it) }
@@ -56,6 +98,7 @@ class ConnectivityInfoSource @Inject constructor(
             localAddressIpv6 = localIpv6,
             gatewayIp = gateway,
             dnsServers = dnsServers,
+            vpnActive = vpn,
         )
     }
 

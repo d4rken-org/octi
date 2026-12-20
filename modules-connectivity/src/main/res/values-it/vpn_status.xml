@@ -1,0 +1,5 @@
+<resources>
+    <string name="module_connectivity_vpn_active">Attiva</string>
+    <string name="module_connectivity_vpn_inactive">Inattiva</string>
+    <string name="module_connectivity_vpn_unknown">Sconosciuto</string>
+</resources>
