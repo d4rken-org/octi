@@ -154,6 +154,7 @@ fun BatteryWidgetContent(
             "metaLoaded=${metaState != null}, powerLoaded=${powerState != null})"
     }
 
+    val compact = androidx.glance.LocalSize.current.width < 80.dp
     GlanceTheme {
         Box(
             modifier = GlanceModifier
@@ -169,9 +170,17 @@ fun BatteryWidgetContent(
                 .then(
                     if (openApp != null) GlanceModifier.clickable(openApp) else GlanceModifier
                 )
-                .padding(BatteryWidgetSizing.OUTER_PADDING_DP.dp),
+                .padding(if (compact) 2.dp else BatteryWidgetSizing.OUTER_PADDING_DP.dp),
         ) {
-            if (showEmptyState) {
+            if (compact) {
+                Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = allDevices.firstOrNull()?.let { if (it.isStale) "—" else "${it.percent}%" } ?: "—",
+                        style = TextStyle(color = onContainer, fontSize = 12.sp),
+                        maxLines = 1,
+                    )
+                }
+            } else if (showEmptyState) {
                 val emptyStateRes = if (allowedDeviceIds.isNullOrEmpty()) {
                     CommonR.string.widget_no_sync_devices_label
                 } else {
