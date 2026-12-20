@@ -45,6 +45,8 @@ class GeneralSettings @Inject constructor(
     val themeStyle = dataStore.createValue("core.ui.theme.style", ThemeStyle.DEFAULT, json, onErrorFallbackToDefault = true)
     val themeColor = dataStore.createValue("core.ui.theme.color", ThemeColor.GREEN, json, onErrorFallbackToDefault = true)
 
+    val temperatureUnit = dataStore.createValue("core.ui.temperature.unit", "AUTO")
+
     val themeState: Flow<ThemeState>
         get() = combine(themeMode.flow, themeStyle.flow, themeColor.flow) { mode, style, color ->
             ThemeState(mode, style, color)

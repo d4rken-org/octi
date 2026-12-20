@@ -36,7 +36,8 @@ fun PowerDetailSheet(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    val temperatureFormatter = remember { TemperatureFormatter(context) }
+    val temperatureUnit = LocalPowerTemperatureUnit.current
+    val temperatureFormatter = remember(context, temperatureUnit) { TemperatureFormatter(context, temperatureUnit) }
     val estimationFormatter = remember { PowerEstimationFormatter(context) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {

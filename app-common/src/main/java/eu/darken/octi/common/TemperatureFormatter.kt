@@ -12,10 +12,7 @@ class TemperatureFormatter(
 
     private val temperatureUnit: TemperatureUnit = temperatureUnitOverride ?: getTemperatureUnit()
 
-    fun formatTemperature(tempCelsius: Float): String = when (temperatureUnit) {
-        TemperatureUnit.CELSIUS -> "${tempCelsius.toInt()}°C"
-        TemperatureUnit.FAHRENHEIT -> "${celsiusToFahrenheit(tempCelsius).toInt()}°F"
-    }
+    fun formatTemperature(tempCelsius: Float): String = temperatureUnit.format(tempCelsius)
 
     private fun getTemperatureUnit(): TemperatureUnit = if (hasApiLevel(Build.VERSION_CODES.N)) {
         try {
@@ -43,11 +40,18 @@ class TemperatureFormatter(
         return if (FAHRENHEIT_COUNTRIES.contains(country)) TemperatureUnit.FAHRENHEIT else TemperatureUnit.CELSIUS
     }
 
-    private fun celsiusToFahrenheit(celsius: Float): Float = (celsius * 9f / 5f) + 32f
-
     enum class TemperatureUnit {
         CELSIUS,
-        FAHRENHEIT
+        FAHRENHEIT;
+
+        fun format(celsius: Float): String = when (this) {
+            CELSIUS -> "${celsius.toInt()}°C"
+            FAHRENHEIT -> "${(celsius * 9f / 5f + 32f).toInt()}°F"
+        }
+
+        companion object {
+            fun fromPreference(value: String): TemperatureUnit? = entries.firstOrNull { it.name == value }
+        }
     }
 
     companion object {

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.twotone.Contrast
 import androidx.compose.material.icons.twotone.DarkMode
 import androidx.compose.material.icons.twotone.NewReleases
 import androidx.compose.material.icons.twotone.Palette
+import androidx.compose.material.icons.twotone.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -49,6 +50,7 @@ fun GeneralSettingsScreenHost(vm: GeneralSettingsVM = hiltViewModel()) {
             onThemeColorSelected = { color -> vm.setThemeColor(color) },
             onUpdateCheckChanged = { enabled -> vm.setUpdateCheckEnabled(enabled) },
             onUpgrade = { vm.goUpgrade() },
+            onTemperatureUnitSelected = { vm.setTemperatureUnit(it) },
         )
     }
 }
@@ -63,6 +65,7 @@ fun GeneralSettingsScreen(
     onUpdateCheckChanged: (Boolean) -> Unit,
     onUpgrade: () -> Unit,
     modifier: Modifier = Modifier,
+    onTemperatureUnitSelected: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
 
@@ -96,6 +99,22 @@ fun GeneralSettingsScreen(
             }
             item {
                 SettingsCategoryHeader(text = stringResource(R.string.settings_category_ui_label))
+            }
+            item {
+                SettingsListPreferenceItem(
+                    icon = Icons.TwoTone.Tune,
+                    title = stringResource(R.string.temperature_unit_label),
+                    entries = listOf("AUTO", "CELSIUS", "FAHRENHEIT"),
+                    selectedEntry = state.temperatureUnit,
+                    onEntrySelected = onTemperatureUnitSelected,
+                    entryLabel = { unit ->
+                        when (unit) {
+                            "CELSIUS" -> stringResource(R.string.temperature_unit_celsius)
+                            "FAHRENHEIT" -> stringResource(R.string.temperature_unit_fahrenheit)
+                            else -> stringResource(R.string.temperature_unit_auto)
+                        }
+                    },
+                )
             }
             item {
                 SettingsListPreferenceItem(

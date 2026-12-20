@@ -186,6 +186,8 @@ class DashboardVM @Inject constructor(
         }
     }.setupCommonEventHandlers(TAG, logValues = false) { "syncStatus" }
 
+    val temperatureUnit = generalSettings.temperatureUnit.flow
+
     data class State(
         val devices: List<DeviceItem>,
         val deviceCount: Int,

@@ -64,6 +64,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import eu.darken.octi.common.TemperatureFormatter
+import eu.darken.octi.modules.power.ui.dashboard.LocalPowerTemperatureUnit
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -290,55 +293,59 @@ fun DashboardScreenHost(vm: DashboardVM = hiltViewModel()) {
     }
 
     val state by vm.state.collectAsState(initial = null)
+    val unit by vm.temperatureUnit.collectAsState(initial = "AUTO")
+    val override = TemperatureFormatter.TemperatureUnit.fromPreference(unit)
     state?.let {
-        DashboardScreen(
-            snackbarHostState = snackbarHostState,
-            state = it,
-            onRefresh = { vm.refresh() },
-            onSyncServices = { vm.goToSyncServices() },
-            onPlaceholderClick = { device ->
-                val connectorId = device.placeholder?.connectorId
-                if (connectorId != null) {
-                    vm.goToDeviceDetails(connectorId, device.deviceId)
-                } else {
-                    vm.goToSyncServices()
-                }
-            },
-            onIssueClick = { issue -> vm.goToDeviceDetails(issue.connectorId, issue.deviceId) },
-            onConnectorDevices = { vm.goToConnectorDevices(it) },
-            onUpgrade = { vm.goToUpgrade() },
-            onSettings = { vm.goToSettings() },
-            onSnoozeSyncSetup = { vm.snoozeSyncSetup() },
-            onSnoozeSyncedAlone = { vm.snoozeSyncedAlone() },
-            onSetupSync = { vm.setupSync() },
-            onGrantPermission = { vm.requestPermission(it) },
-            onDismissPermission = { vm.dismissPermission(it) },
-            onDismissUpdate = { vm.dismissUpdate() },
-            onViewUpdate = { vm.viewUpdate() },
-            onStartUpdate = { vm.startUpdate() },
-            onToggleSyncExpanded = { vm.toggleSyncExpanded() },
-            onToggleDeviceCollapsed = { vm.toggleDeviceCollapsed(it) },
-            onPowerAlerts = { vm.goToPowerAlerts(it) },
-            onAppsList = { vm.goToAppsList(it) },
-            onInstallLatestApp = { vm.onInstallLatestApp(it) },
-            onClearClipboard = { vm.clearClipboard() },
-            onShareClipboard = { vm.shareCurrentClipboard() },
-            onCopyClipboard = { vm.setOsClipboard(it) },
-            onFileShareClicked = { vm.goToFileShareList(it) },
-            onFileShareUpload = { vm.goToFileShareUpload(it) },
-            onFileShareDownload = { vm.goToFileShareDownload(it) },
-            onWifiPermissionGrant = { vm.requestPermission(it) },
-            onSaveTileLayout = { deviceId, config -> vm.saveTileLayout(deviceId, config) },
-            onSaveAsDefaultTileLayout = { vm.saveAsDefaultTileLayout(it) },
-            onResetTileLayout = { vm.resetTileLayout(it) },
-            onMoveDeviceUp = { vm.moveDeviceUp(it) },
-            onMoveDeviceDown = { vm.moveDeviceDown(it) },
-            onRemoveDevice = { connectorId, deviceId -> vm.goToDeviceDetails(connectorId, deviceId) },
-            onReviewLater = { vm.reviewDismiss() },
-            onReview = { vm.reviewNow(activity) },
-            externalSheetTarget = externalSheetTarget,
-            onExternalSheetHandled = { externalSheetTarget = null },
-        )
+        CompositionLocalProvider(LocalPowerTemperatureUnit provides override) {
+            DashboardScreen(
+                snackbarHostState = snackbarHostState,
+                state = it,
+                onRefresh = { vm.refresh() },
+                onSyncServices = { vm.goToSyncServices() },
+                onPlaceholderClick = { device ->
+                    val connectorId = device.placeholder?.connectorId
+                    if (connectorId != null) {
+                        vm.goToDeviceDetails(connectorId, device.deviceId)
+                    } else {
+                        vm.goToSyncServices()
+                    }
+                },
+                onIssueClick = { issue -> vm.goToDeviceDetails(issue.connectorId, issue.deviceId) },
+                onConnectorDevices = { vm.goToConnectorDevices(it) },
+                onUpgrade = { vm.goToUpgrade() },
+                onSettings = { vm.goToSettings() },
+                onSnoozeSyncSetup = { vm.snoozeSyncSetup() },
+                onSnoozeSyncedAlone = { vm.snoozeSyncedAlone() },
+                onSetupSync = { vm.setupSync() },
+                onGrantPermission = { vm.requestPermission(it) },
+                onDismissPermission = { vm.dismissPermission(it) },
+                onDismissUpdate = { vm.dismissUpdate() },
+                onViewUpdate = { vm.viewUpdate() },
+                onStartUpdate = { vm.startUpdate() },
+                onToggleSyncExpanded = { vm.toggleSyncExpanded() },
+                onToggleDeviceCollapsed = { vm.toggleDeviceCollapsed(it) },
+                onPowerAlerts = { vm.goToPowerAlerts(it) },
+                onAppsList = { vm.goToAppsList(it) },
+                onInstallLatestApp = { vm.onInstallLatestApp(it) },
+                onClearClipboard = { vm.clearClipboard() },
+                onShareClipboard = { vm.shareCurrentClipboard() },
+                onCopyClipboard = { vm.setOsClipboard(it) },
+                onFileShareClicked = { vm.goToFileShareList(it) },
+                onFileShareUpload = { vm.goToFileShareUpload(it) },
+                onFileShareDownload = { vm.goToFileShareDownload(it) },
+                onWifiPermissionGrant = { vm.requestPermission(it) },
+                onSaveTileLayout = { deviceId, config -> vm.saveTileLayout(deviceId, config) },
+                onSaveAsDefaultTileLayout = { vm.saveAsDefaultTileLayout(it) },
+                onResetTileLayout = { vm.resetTileLayout(it) },
+                onMoveDeviceUp = { vm.moveDeviceUp(it) },
+                onMoveDeviceDown = { vm.moveDeviceDown(it) },
+                onRemoveDevice = { connectorId, deviceId -> vm.goToDeviceDetails(connectorId, deviceId) },
+                onReviewLater = { vm.reviewDismiss() },
+                onReview = { vm.reviewNow(activity) },
+                externalSheetTarget = externalSheetTarget,
+                onExternalSheetHandled = { externalSheetTarget = null },
+            )
+        }
     }
 }
 
