@@ -20,4 +20,7 @@
     <string name="module_connectivity_widget_description">Display network information from your synced devices.</string>
     <string name="module_connectivity_widget_copy_action">Copy network addresses</string>
     <string name="module_connectivity_widget_copied_toast">Copied addresses</string>
+    <string name="module_connectivity_bluetooth_label">Connected Bluetooth devices</string>
+    <string name="module_connectivity_bluetooth_none">None</string>
+    <string name="bluetooth_share_description">Share the names of connected Bluetooth audio and BLE devices with synced devices.</string>
 </resources>

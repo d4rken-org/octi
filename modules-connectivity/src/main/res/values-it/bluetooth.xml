@@ -1,0 +1,5 @@
+<resources>
+    <string name="module_connectivity_bluetooth_label">Dispositivi Bluetooth connessi</string>
+    <string name="module_connectivity_bluetooth_none">Nessuno</string>
+    <string name="bluetooth_share_description">Condividi i nomi dei dispositivi audio Bluetooth e BLE connessi con i dispositivi sincronizzati.</string>
+</resources>

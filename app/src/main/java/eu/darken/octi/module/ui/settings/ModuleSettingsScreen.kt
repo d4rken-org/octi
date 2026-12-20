@@ -35,6 +35,8 @@ import eu.darken.octi.common.error.ErrorEventHandler
 import eu.darken.octi.common.navigation.NavigationEventHandler
 import eu.darken.octi.common.settings.SettingsCategoryHeader
 import eu.darken.octi.common.settings.SettingsSwitchItem
+import eu.darken.octi.modules.connectivity.core.BluetoothDevices
+import androidx.compose.material.icons.twotone.Bluetooth
 
 @Composable
 fun ModuleSettingsScreenHost(vm: ModuleSettingsVM = hiltViewModel()) {
@@ -113,6 +115,7 @@ fun ModuleSettingsScreen(
                     onCheckedChange = onConnectivityEnabledChanged,
                 )
             }
+            item { BluetoothSharingSwitch(state.isConnectivityEnabled) }
             item {
                 SettingsSwitchItem(
                     icon = Icons.TwoTone.Wifi,
@@ -219,5 +222,34 @@ private fun ModuleSettingsScreenNonProPreview() = PreviewWrapper {
         onClipboardEnabledChanged = {},
         onFilesEnabledChanged = {},
         onUpgrade = {},
+    )
+}
+
+
+@androidx.compose.runtime.Composable
+private fun BluetoothSharingSwitch(enabled: Boolean) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = context.getSharedPreferences(BluetoothDevices.FILE, android.content.Context.MODE_PRIVATE)
+    val checked = androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(prefs.getBoolean(BluetoothDevices.ENABLED, false))
+    }
+    fun save(value: Boolean) {
+        prefs.edit().putBoolean(BluetoothDevices.ENABLED, value).apply()
+        checked.value = value
+    }
+    val request = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted -> save(granted) }
+    SettingsSwitchItem(
+        icon = Icons.TwoTone.Bluetooth,
+        title = stringResource(ConnectivityR.string.module_connectivity_bluetooth_label),
+        subtitle = stringResource(ConnectivityR.string.bluetooth_share_description),
+        checked = checked.value,
+        enabled = enabled,
+        onCheckedChange = { value ->
+            if (value && !BluetoothDevices.permitted(context) && android.os.Build.VERSION.SDK_INT >= 31) {
+                request.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
+            } else save(value)
+        },
     )
 }

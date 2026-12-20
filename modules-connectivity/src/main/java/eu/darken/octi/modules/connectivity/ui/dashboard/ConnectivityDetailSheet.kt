@@ -86,6 +86,13 @@ private fun ConnectivityDetailContent(
             label = stringResource(ConnectivityR.string.module_connectivity_detail_dns_label),
             value = info.dnsServers?.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: unknownLocal,
         )
+        info.bluetoothDevices?.let { devices ->
+            DetailRow(
+                label = stringResource(ConnectivityR.string.module_connectivity_bluetooth_label),
+                value = devices.takeIf { it.isNotEmpty() }?.joinToString(", ")
+                    ?: stringResource(ConnectivityR.string.module_connectivity_bluetooth_none),
+            )
+        }
         Spacer(modifier = Modifier.height(24.dp))
     }
 }
