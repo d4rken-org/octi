@@ -1,34 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="upgrades_dashcard_body">Accédez à des fonctions supplémentaires et financez le développement permanent de l’appli</string>
-    <string name="upgrades_dashcard_upgrade_action">Surclasser</string>
+    <string name="upgrades_dashcard_body">Débloquez des fonctions supplémentaires et devenez mécène pour soutenir la poursuite du développement.</string>
+    <string name="upgrades_dashcard_upgrade_action">Soutenir</string>
     <plurals name="upgrades_dashcard_device_limit_hint">
-        <item quantity="one">La version gratuite est limitée à %1$d appareil.</item>
-        <item quantity="other">La version gratuite est limitée à %1$d appareils.</item>
+        <item quantity="one">La version gratuite est limitée à %1$d appareil.</item>
+        <item quantity="other">La version gratuite est limitée à %1$d appareils.</item>
     </plurals>
-    <!-- Replaces upgrade_screen_title ("Upgrade to Octi Pro"), which sold the Google Play tier by name
-         inside the FOSS build, where the tier is called "Octi FOSS" and the ask is sponsorship rather
-         than a purchase. Keep it tier-free: name no product edition when translating. -->
     <string name="upgrade_screen_support_title">Soutenir Octi</string>
-    <string name="upgrade_screen_preamble">Octi n’affiche pas de publicités et ne vend pas les données des utilisateurs. Vous financez mon travail ❤️.</string>
+    <string name="upgrade_screen_preamble">Octi n’affiche pas de publicités et ne vend pas vos données. Vous financez mon travail ❤️.</string>
     <string name="upgrade_screen_how_title">Ce qu’il faut faire</string>
-    <string name="upgrade_screen_how_body">Devenez mécène et commanditez le développement d’Octi. Touchez le bouton ci-dessous pour activer les fonctions supplémentaires et ouvrir mon profil « GitHub Sponsors ».</string>
+    <string name="upgrade_screen_how_body">Devenez mécène et soutenez le développement d’Octi. Touchez le bouton ci-dessous pour activer les fonctions supplémentaires et ouvrir mon profil « GitHub Sponsors ».</string>
     <string name="upgrade_screen_why_title">Avantages</string>
-    <string name="upgrade_screen_benefits_body">• Plus de 3 appareils 💯\n• Plusieurs thèmes 🎨\n• Plus d\'options ⚙️\n• Des serveurs de synchronisation supplémentaires 🖥️\n• Un développement libre permanent ☕\n• Un développeur motivé 🧙</string>
-    <string name="upgrade_screen_sponsor_action">Commanditer le développement</string>
-    <string name="upgrade_screen_sponsor_action_hint">L’alternative est des publicités, des analyses et Google Play 🙁</string>
-    <string name="upgrade_screen_thanks_toast">Merci de soutenir le développement libre ❤️</string>
-    <string name="upgrade_screen_sponsor_too_fast_msg">Déjà de retour ? Votre soutien maintient Octi en vie !</string>
-    <!-- Supporter / status (manage entry) -->
-    <string name="upgrade_screen_supporter_title">Vous êtes un soutien ❤️</string>
-    <string name="upgrade_screen_supporter_body">Merci de soutenir le développement open-source d’Octi !</string>
-    <string name="upgrade_screen_supporter_since">Soutien depuis %1$s</string>
-    <string name="upgrade_screen_recurring_title">Continuons</string>
-    <string name="upgrade_screen_recurring_body">Octi continue d\'évoluer grâce aux mises à jour et aux corrections. Si vous souhaitez soutenir ce projet, envisagez un don récurrent via GitHub Sponsors.</string>
-    <string name="upgrade_screen_open_sponsors_action">Ouvrir GitHub Sponsors</string>
-    <string name="upgrade_screen_free_status_title">Vous êtes sur la version gratuite</string>
-    <string name="upgrade_screen_free_status_body">Devenez un soutien pour déverrouiller des fonctions supplémentaires et soutenir le développement continu.</string>
-    <string name="upgrade_screen_see_options_action">Voir les options de mise à niveau</string>
-    <!-- Settings status row (foss) -->
-    <string name="settings_upgrade_status_desc">Voir votre statut de soutien</string>
+    <string name="upgrade_screen_benefits_body">• Plus de 3 appareils 💯\n• Différents thèmes 🎨\n• Plus d’options ⚙️\n• Des serveurs de synchronisation supplémentaires 🖥️\n• La poursuite du développement à code source ouvert ☕\n• Un développeur motivé 🧙</string>
+    <string name="upgrade_screen_sponsor_action">Soutenir le développement</string>
+    <string name="upgrade_screen_sponsor_action_hint">Les autres options seraient les publicités, l’analyse d’utilisation et Google Play 🙁</string>
+    <string name="upgrade_screen_thanks_toast">Merci de soutenir le développement à code source ouvert ❤️</string>
+    <string name="upgrade_screen_sponsor_too_fast_msg">Déjà de retour ? Votre soutien permet à Octi de continuer d’exister.</string>
+    <string name="upgrade_screen_supporter_title">Vous soutenez Octi ❤️</string>
+    <string name="upgrade_screen_supporter_body">Merci de soutenir le développement à code source ouvert d’Octi.</string>
+    <string name="upgrade_screen_supporter_since">Vous soutenez Octi depuis %1$s</string>
+    <string name="upgrade_screen_recurring_title">Poursuivre votre soutien</string>
+    <string name="upgrade_screen_recurring_body">Octi continue d’évoluer grâce aux mises à jour et aux corrections. Si vous souhaitez contribuer à cette évolution, envisagez un don régulier sur « GitHub Sponsors ».</string>
+    <string name="upgrade_screen_open_sponsors_action">Ouvrir « GitHub Sponsors »</string>
+    <string name="upgrade_screen_free_status_title">Vous utilisez la version gratuite</string>
+    <string name="upgrade_screen_free_status_body">Devenez mécène pour débloquer des fonctions supplémentaires et soutenir la poursuite du développement.</string>
+    <string name="upgrade_screen_see_options_action">Voir les options de soutien</string>
+    <string name="settings_upgrade_status_desc">Consulter l’état de votre soutien</string>
 </resources>

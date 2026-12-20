@@ -5,28 +5,28 @@ Vérifiez la batterie de votre tablette sans vous lever. Copiez sur votre télé
 <b>Ce qu’Octi peut faire :</b>
 
 * Niveau de batterie et état de charge de chaque appareil
-* État WiFi et réseau en un coup d’œil
+* État du Wi-Fi et du réseau en un coup d’œil
 * Synchronisation du presse-papiers : copiez sur un appareil, collez sur un autre
 * Envoyez des fichiers entre vos appareils
-* Consultez les applications installées sur vos autres appareils
+* Consultez les applis installées sur vos autres appareils
 * Alertes de batterie pour vos autres appareils
 * Widgets d’écran d’accueil pour la batterie, le réseau et le presse-papiers
 * Détails de l’appareil : modèle, version Android, durée de fonctionnement et plus
 
 <b>Comment ça marche :</b>
 
-Installez Octi sur deux appareils ou plus et connectez-les en quelques minutes :
+Installez Octi sur deux appareils ou plus et reliez-les en quelques minutes :
 
-* Google Drive — connectez-vous avec le même compte sur chaque appareil, c’est fait
-* Octi Server — gratuit et anonyme, aucun compte nécessaire ; les appareils se connectent via code QR et les données sont chiffrées de bout en bout, seuls vos appareils peuvent les lire
-* Hébergez votre propre Octi Server (open source)
+* Disque Google Drive : connectez-vous avec le même compte sur chaque appareil, et le tour est joué
+* Octi Server : gratuit et anonyme, sans compte à créer. Les appareils sont reliés par code QR. Les données sont chiffrées de bout en bout et seuls vos appareils peuvent les lire
+* Hébergez votre propre instance d’Octi Server (à code source ouvert)
 
-Les options de synchronisation peuvent être combinées et assorties.
+Vous pouvez combiner les options de synchronisation à votre guise.
 
 <b>La confidentialité d’abord :</b>
 
-* Open source
+* À code source ouvert
 * Aucune publicité, aucun suivi, aucune donnée vendue
-* Aucun compte ou e-mail requis
+* Aucun compte ni aucune adresse courriel à fournir
 
-Octi est gratuit. Un achat intégré optionnel déverrouille quelques fonctions supplémentaires et soutient le développement.
+Octi est gratuite. Un achat intégré optionnel déverrouille quelques fonctions supplémentaires et soutient le développement.

@@ -36,6 +36,11 @@
     <string name="module_files_quota_loading">מרענן מידע אחסון…</string>
     <string name="module_files_quota_unavailable_label">מידע האחסון אינו זמין</string>
     <string name="module_files_quota_low_banner_title">האחסון אוזל</string>
+    <plurals name="module_files_quota_low_banner_message">
+        <item quantity="one">לממשק סינכרון אחד יש פחות מ-10%% מקום פנוי</item>
+        <item quantity="two">ל-%1$d ממשקי סינכרון יש פחות מ-10%% מקום פנוי</item>
+        <item quantity="other">ל-%1$d ממשקי סינכרון יש פחות מ-10%% מקום פנוי</item>
+    </plurals>
     <string name="module_files_time_remaining">נותר %1$s</string>
     <string name="module_files_uploading">טוען…</string>
     <string name="module_files_notification_channel_label">קבצים משותפים שהתקבלו</string>

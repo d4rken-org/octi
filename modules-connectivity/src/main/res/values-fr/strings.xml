@@ -18,5 +18,5 @@
     <string name="module_connectivity_status_disconnected_label">Déconnecté</string>
     <string name="module_connectivity_widget_description">Affiche les informations réseau de vos appareils synchronisés.</string>
     <string name="module_connectivity_widget_copy_action">Copier les adresses réseau</string>
-    <string name="module_connectivity_widget_copied_toast">Adresses copiées</string>
+    <string name="module_connectivity_widget_copied_toast">Les adresses ont été copiées.</string>
 </resources>

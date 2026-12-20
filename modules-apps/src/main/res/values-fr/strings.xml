@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="module_apps_label">Module applicatif</string>
+    <string name="module_apps_label">Module des applis</string>
     <string name="module_apps_desc">Renseignements sur les applis installées.</string>
     <plurals name="module_apps_x_installed">
         <item quantity="one">%d appli installée</item>

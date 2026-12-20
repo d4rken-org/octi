@@ -2,21 +2,21 @@
 <resources>
     <string name="module_clipboard_label">Module presse-papiers</string>
     <string name="module_clipboard_desc">Copier et coller du texte entre appareils.</string>
-    <string name="module_clipboard_copied_octi_to_os">Le presse-papiers d’Octi a été copié dans le presse-papiers du système</string>
-    <string name="module_clipboard_copied_os_to_octi">Le presse-papiers du système a été copié dans le presse-papiers d’Octi</string>
+    <string name="module_clipboard_copied_octi_to_os">Le contenu du presse-papiers d’Octi a été copié dans celui du système.</string>
+    <string name="module_clipboard_copied_os_to_octi">Le contenu du presse-papiers du système a été copié dans celui d’Octi.</string>
     <string name="module_clipboard_detail_type_label">Type</string>
     <string name="module_clipboard_detail_content_label">Contenu</string>
     <string name="module_clipboard_detail_type_empty">Vide</string>
     <string name="module_clipboard_detail_type_text">Texte</string>
     <string name="module_clipboard_copy_action">Copier dans le presse-papiers</string>
-    <string name="module_clipboard_widget_description">Afficher le contenu du presse-papiers depuis vos appareils synchronisés.</string>
+    <string name="module_clipboard_widget_description">Afficher le contenu du presse-papiers de vos appareils synchronisés.</string>
     <string name="module_clipboard_widget_paste_action">Partager mon presse-papiers</string>
     <string name="module_clipboard_widget_share_action">Partager mon presse-papiers</string>
-    <string name="module_clipboard_widget_copied_toast">Copié</string>
+    <string name="module_clipboard_widget_copied_toast">Le texte a été copié.</string>
     <string name="module_clipboard_widget_self_label">Vous</string>
-    <string name="module_clipboard_widget_self_empty">Rien de partagé pour l’instant</string>
+    <string name="module_clipboard_widget_self_empty">Rien n’a encore été partagé</string>
     <string name="module_clipboard_widget_no_data">Aucune donnée de presse-papiers</string>
-    <string name="module_clipboard_widget_share_success">Presse-papiers partagé</string>
+    <string name="module_clipboard_widget_share_success">Le contenu du presse-papiers a été partagé.</string>
     <string name="module_clipboard_widget_share_empty">Rien à partager</string>
     <string name="module_clipboard_widget_share_blocked">Accès au presse-papiers bloqué</string>
     <string name="module_clipboard_widget_share_unsupported">Contenu du presse-papiers non pris en charge</string>
