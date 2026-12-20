@@ -18,6 +18,7 @@ import javax.inject.Singleton
 @Singleton
 class ConnectivityInfoSource @Inject constructor(
     private val networkStateProvider: NetworkStateProvider,
+    private val bluetooth: BluetoothDevices,
     private val publicIpProvider: PublicIpProvider,
     private val connectivityManager: ConnectivityManager,
 ) : ModuleInfoSource<ConnectivityInfo> {
@@ -57,7 +58,7 @@ class ConnectivityInfoSource @Inject constructor(
             gatewayIp = gateway,
             dnsServers = dnsServers,
         )
-    }
+    }.combine(bluetooth.devices) { info, devices -> info.copy(bluetoothDevices = devices) }
 
     private fun determineConnectionType(): ConnectivityInfo.ConnectionType {
         val network = connectivityManager.activeNetwork ?: return ConnectivityInfo.ConnectionType.NONE
