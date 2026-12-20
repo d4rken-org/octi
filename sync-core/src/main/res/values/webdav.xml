@@ -1,0 +1,17 @@
+<resources>
+    <string name="sync_webdav_type_label">WebDAV</string>
+    <string name="sync_webdav_collection_label">Encrypted collection</string>
+    <string name="sync_webdav_type_collection_description">Use an existing HTTPS folder with strong ETags. One account, 16 MiB total, no file attachments.</string>
+    <string name="sync_webdav_disconnect_confirmation_desc">Remove this device from the remote archive and disconnect?</string>
+    <string name="sync_webdav_reset_confirmation_desc">Reset local sync status and refresh on the next sync?</string>
+    <string name="sync_webdav_user">Username</string>
+    <string name="sync_webdav_link">Enter the secret key saved when the archive was created.</string>
+    <string name="sync_webdav_save">Save this secret key in a password manager before connecting. It is required to link another device and cannot be recovered.</string>
+    <string name="sync_webdav_key">Archive key</string>
+    <string name="sync_webdav_saved">I saved the key</string>
+    <string name="sync_webdav_show">Show key</string>
+    <string name="sync_webdav_hide">Hide key</string>
+    <string name="sync_webdav_connect">Connect</string>
+    <string name="sync_webdav_exists">An archive already exists. Link it with its original key.</string>
+    <string name="sync_webdav_failure">Check the folder, credentials, key and server support. Disconnect any existing WebDAV account first.</string>
+</resources>

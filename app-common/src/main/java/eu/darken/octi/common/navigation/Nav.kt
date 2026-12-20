@@ -54,6 +54,9 @@ object Nav {
         }
 
         @Serializable
+        data class AddWebDav(val linking: Boolean = false) : Sync
+
+        @Serializable
         data class AddGDrive(val linking: Boolean = false) : Sync
 
         @Serializable
