@@ -1,0 +1,6 @@
+<resources>
+    <string name="interval_origin">Background sync interval source</string>
+    <string name="interval_local">This device only</string>
+    <string name="interval_publish">Share this interval with synced devices</string>
+    <string name="interval_missing">Source unavailable — keeping last interval</string>
+</resources>

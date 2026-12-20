@@ -16,6 +16,7 @@ import javax.inject.Inject
 class SyncSettingsVM @Inject constructor(
     dispatcherProvider: DispatcherProvider,
     private val syncSettings: SyncSettings,
+    metaRepo: eu.darken.octi.modules.meta.core.MetaRepo,
     private val upgradeRepo: UpgradeRepo,
 ) : ViewModel4(dispatcherProvider) {
 
@@ -30,6 +31,19 @@ class SyncSettingsVM @Inject constructor(
         val backgroundSyncChargingInterval: Int,
         val foregroundSyncEnabled: Boolean,
     )
+
+    val intervalSources = kotlinx.coroutines.flow.combine(
+        syncSettings.intervalMode.flow, metaRepo.state,
+    ) { mode, devices ->
+        val sources = devices.others.filter {
+            it.data.sharedIntervalMinutes?.let { minutes -> minutes in 15..2880 } == true && it.deviceId == it.data.deviceId
+        }.associate { "follow:${it.deviceId.id}" to "${it.data.labelOrFallback} · ${it.deviceId.id.take(8)}" }
+        mode to sources
+    }
+
+    fun selectIntervalMode(mode: String) = launch {
+        syncSettings.intervalMode.value(mode)
+    }
 
     val state = combine(
         syncSettings.showDashboardCard.flow,
